@@ -8,24 +8,30 @@ import { X } from "lucide-react";
 import { gerantNavigation } from "./navigation";
 import LogoutButton from "./LogoutButton";
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({
+  isOpen,
+  onClose,
+  navigation = gerantNavigation,
+  spaceLabel = "Espace Gérant",
+  homeHref = "/gerant",
+}) {
   const pathname = usePathname();
 
   const isActive = (href) => {
-    if (href === "/gerant") return pathname === "/gerant";
+    if (href === homeHref) return pathname === homeHref;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#ffffff] shadow-xl transition-transform duration-300 lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#101B35] shadow-xl transition-transform duration-300 lg:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
       {/* Logo */}
       <div className="flex h-[88px] shrink-0 items-center justify-between border-b border-white/10 px-5">
         <Link
-          href="/gerant"
+          href={homeHref}
           onClick={onClose}
           className="flex h-[60px] w-full items-center justify-center rounded-xl bg-white px-3 py-1"
         >
@@ -51,7 +57,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-4 py-7">
-        {gerantNavigation.map((group) => {
+        {navigation.map((group) => {
           // N'afficher que les rubriques déjà disponibles
           const visibleItems = group.items.filter((item) => item.enabled);
 
@@ -95,10 +101,10 @@ export default function Sidebar({ isOpen, onClose }) {
       <div className="shrink-0 border-t border-white/10 p-4">
         <div className="mb-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
           <p className="text-sm font-semibold text-white">
-            Espace Gérant
+            {spaceLabel}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">
-            Gestion de votre auto-école
+            AutoDesk · Espace de travail
           </p>
         </div>
 

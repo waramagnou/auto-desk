@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -9,14 +8,15 @@ export default function DashboardShell({
   children,
   userEmail,
   userName,
+  navigation,
+  spaceLabel = "Espace Gérant",
+  homeHref = "/gerant",
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
   const closeSidebar = () => setSidebarOpen(false);
 
   return (
     <div className="min-h-screen bg-[#F6F8FC]">
-      {/* Fond sombre du menu sur mobile */}
       {sidebarOpen && (
         <button
           type="button"
@@ -29,13 +29,17 @@ export default function DashboardShell({
       <Sidebar
         isOpen={sidebarOpen}
         onClose={closeSidebar}
+        navigation={navigation}
+        spaceLabel={spaceLabel}
+        homeHref={homeHref}
       />
 
       <div className="min-h-screen lg:pl-[280px]">
         <Header
-            userEmail={userEmail}
-            userName={userName}
-            onOpenSidebar={() => setSidebarOpen(true)}
+          userEmail={userEmail}
+          userName={userName}
+          onOpenSidebar={() => setSidebarOpen(true)}
+          spaceLabel={spaceLabel}
         />
 
         <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 
 import { requireGerant } from "@/features/candidats/server";
-import { modifierCandidat } from "@/features/candidats/actions";
+import { modifierCandidat } from "@/features/candidats/actions/update";
+import { CANDIDAT_STATUS_OPTIONS } from "@/features/candidats/constants";
 
 const erreurs = {
   champs: "Le nom, le prénom et l'adresse e-mail sont obligatoires.",
@@ -18,13 +19,7 @@ const erreurs = {
   technique: "Une erreur technique est survenue.",
 };
 
-const statuts = [
-  { value: "en_attente", label: "En attente" },
-  { value: "actif", label: "Actif" },
-  { value: "suspendu", label: "Suspendu" },
-  { value: "formation_terminee", label: "Formation terminée" },
-  { value: "abandonne", label: "Abandonné" },
-];
+
 
 const inputStyle =
   "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#101B35] outline-none transition focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100";
@@ -233,7 +228,7 @@ export default async function ModifierCandidatPage({ params, searchParams }) {
                 className={inputStyle}
                 required
               >
-                {statuts.map((statut) => (
+                {CANDIDAT_STATUS_OPTIONS.map((statut) => (
                   <option key={statut.value} value={statut.value}>
                     {statut.label}
                   </option>

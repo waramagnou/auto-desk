@@ -38,7 +38,7 @@ export const gerantNavigation = [
         label: "Moniteurs",
         href: "/gerant/moniteurs",
         icon: UserRound,
-        enabled: false,
+        enabled: true,
       },
       {
         label: "Véhicules",
@@ -113,6 +113,27 @@ export const gerantNavigation = [
         href: "/gerant/parametres",
         icon: Settings,
         enabled: false,
+      },
+    ],
+  },
+];
+
+
+export const moniteurNavigation = [
+  {
+    title: "Moniteur",
+    items: [
+      {
+        label: "Tableau de bord",
+        href: "/moniteur",
+        icon: LayoutDashboard,
+        enabled: true,
+      },
+      {
+        label: "Mon planning",
+        href: "/moniteur/planning",
+        icon: CalendarDays,
+        enabled: true,
       },
     ],
   },
