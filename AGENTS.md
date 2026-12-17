@@ -54,7 +54,19 @@ Le Gérant crée les comptes et envoie les invitations. Il n'existe pas d'inscri
 - Les statuts sont `en_attente`, `actif`, `suspendu`, `formation_terminee`, `abandonne`.
 - Le coût total de formation est distinct des paiements enregistrés.
 - Total payé = somme des paiements ; solde = coût total moins total payé.
-- Toute suppression définitive vérifie l'existence de séances, paiements et tentatives d'examen. Ne jamais supprimer l'historique métier.
+- Le Gérant peut demander la suppression définitive d'un candidat avec tout son historique (séances, paiements, tentatives d'examen, questions et réponses associées).
+- Cette suppression passe exclusivement par la fonction SQL `public.supprimer_candidat_avec_historique`, appelée côté serveur après vérification du rôle Gérant. Ne pas remplacer cette procédure par plusieurs suppressions REST non transactionnelles.
+- Les FK `ON DELETE RESTRICT` restent en place comme garde-fou général ; la fonction supprime explicitement les dépendances dans une transaction PostgreSQL.
+- Si la même fiche personnelle est également liée à un moniteur, la suppression du candidat est refusée afin de ne pas supprimer la personne partagée.
+
+### Véhicules
+
+- La table `vehicules` utilise les colonnes `id`, `immatriculation`, `marque`, `modele`, `annee`, `statut`.
+- Les statuts sont `disponible`, `en_maintenance`, `hors_service`.
+- L'immatriculation est normalisée en majuscules sans espaces et doit être unique.
+- Le Gérant peut créer, consulter, modifier et supprimer les véhicules.
+- Un véhicule associé à une séance ne peut pas être supprimé ; son statut peut être passé à `hors_service` pour conserver l'historique.
+- Seul le client administratif serveur accède à la table `vehicules` ; ne pas accorder d'accès direct à `anon` ou `authenticated`.
 
 ### Moniteurs
 
@@ -90,7 +102,7 @@ Le Gérant crée les comptes et envoie les invitations. Il n'existe pas d'inscri
 - Ne pas accorder de droits SQL à `anon` ou `authenticated` sans nécessité explicitement vérifiée.
 - Ne jamais afficher, journaliser, transmettre ou inclure dans Git les valeurs de `.env.local`.
 - Ne jamais désactiver RLS pour simplifier une fonctionnalité.
-- Toute suppression doit vérifier les FK et l'historique avant de toucher à Auth ou aux tables métier.
+- Toute suppression doit respecter les FK. La suppression d'un candidat avec historique utilise exclusivement la fonction SQL transactionnelle prévue à cet effet et supprime intentionnellement ses données dépendantes après confirmation explicite côté interface.
 - Ne pas exécuter de migration, de requête destructive ou de changement de policy sans autorisation explicite du propriétaire du projet.
 
 ## 6. Style et interface

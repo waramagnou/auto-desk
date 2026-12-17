@@ -110,12 +110,8 @@ export default async function CandidatDetailPage({ params, searchParams }) {
   };
 
   const erreurs = {
-    verification_suppression: "Impossible de vérifier l'historique du candidat.",
-    suppression_historique:
-        "Suppression refusée : ce candidat possède des séances, des paiements ou des examens enregistrés. Son historique doit être conservé.",
-    suppression_compte: "Impossible de supprimer le compte d'authentification.",
-    suppression_dossier: "Impossible de supprimer le dossier du candidat.",
-    suppression_personne: "Le dossier a été supprimé, mais la fiche personnelle n'a pas pu être supprimée. Une vérification est nécessaire.",
+    suppression_donnees: "La suppression des données du candidat a échoué. Aucune suppression partielle de son historique n'a été validée.",
+    suppression_relation: "Cette personne est également enregistrée comme moniteur. Sépare les deux dossiers avant de supprimer cette fiche.",
   };
 
   const messageErreur = typeof query?.erreur === "string" ? erreurs[query.erreur] : null;

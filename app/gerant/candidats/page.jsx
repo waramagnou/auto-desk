@@ -203,9 +203,14 @@ export default async function CandidatsPage({ searchParams }) {
         </div>
       )}
 
-      {params?.deleted === "1" && (
+      {params?.deleted === "1" && params?.authCleanup !== "1" && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
-          Le dossier et le compte du candidat ont été supprimés définitivement.
+          Le compte, le dossier et l'historique du candidat ont été supprimés définitivement.
+        </div>
+      )}
+      {params?.authCleanup === "1" && (
+        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+          Le dossier et son historique ont été supprimés. Le compte Auth correspondant n'a pas pu être supprimé automatiquement ; il doit être vérifié dans Supabase Authentication.
         </div>
       )}
 
