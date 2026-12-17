@@ -97,6 +97,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), Arial, sans-serif;
+  font-family: "Inter Variable", Inter, Arial, sans-serif;
 }
 
 /* Liens */

@@ -1,197 +1,213 @@
-
+import Link from "next/link";
 import {
+  ArrowUpRight,
+  CheckCircle2,
+  Clock3,
+  GraduationCap,
   Users,
-  UserRound,
-  CarFront,
-  CalendarDays,
-  Wallet,
-  BookOpen,
-  ArrowRight,
 } from "lucide-react";
+import { requireGerant } from "@/features/candidats/server";
 
 const statistiques = [
   {
-    titre: "Candidats actifs",
-    valeur: "—",
-    description: "Suivi des candidats",
+    key: "total",
+    titre: "Candidats inscrits",
+    description: "Tous les dossiers enregistrés",
     icon: Users,
+    iconStyle: "bg-blue-50 text-[#1D4ED8]",
   },
   {
-    titre: "Moniteurs",
-    valeur: "—",
-    description: "Effectif des moniteurs",
-    icon: UserRound,
+    key: "actifs",
+    titre: "En formation",
+    description: "Candidats actuellement actifs",
+    icon: GraduationCap,
+    iconStyle: "bg-teal-50 text-[#0F766E]",
   },
   {
-    titre: "Véhicules disponibles",
-    valeur: "—",
-    description: "État du parc automobile",
-    icon: CarFront,
+    key: "attente",
+    titre: "En attente",
+    description: "Inscriptions à traiter",
+    icon: Clock3,
+    iconStyle: "bg-amber-50 text-amber-700",
   },
   {
-    titre: "Séances du jour",
-    valeur: "—",
-    description: "Planning de conduite",
-    icon: CalendarDays,
+    key: "termines",
+    titre: "Formation terminée",
+    description: "Candidats ayant terminé leur formation",
+    icon: CheckCircle2,
+    iconStyle: "bg-emerald-50 text-emerald-700",
   },
 ];
 
-const modules = [
-  {
-    titre: "Gestion des candidats",
-    description: "Consulter et administrer les dossiers des candidats.",
-    icon: Users,
-  },
-  {
-    titre: "Gestion des moniteurs",
-    description: "Organiser les informations relatives aux moniteurs.",
-    icon: UserRound,
-  },
-  {
-    titre: "Planning de conduite",
-    description: "Programmer et suivre les séances de conduite.",
-    icon: CalendarDays,
-  },
-  {
-    titre: "Gestion des paiements",
-    description: "Enregistrer les paiements et suivre les soldes.",
-    icon: Wallet,
-  },
-  {
-    titre: "Gestion pédagogique",
-    description: "Administrer les questions et les examens blancs.",
-    icon: BookOpen,
-  },
-];
+async function compterCandidats(admin, statut) {
+  let requete = admin
+    .from("candidats")
+    .select("id", { count: "exact", head: true });
 
-export default function GerantPage() {
+  if (statut) {
+    requete = requete.eq("statut", statut);
+  }
+
+  const { count, error } = await requete;
+
+  if (error) {
+    console.error(`Erreur de comptage des candidats (${statut || "tous"}) :`, error);
+    return null;
+  }
+
+  return count ?? 0;
+}
+
+export default async function GerantPage() {
+  const { admin } = await requireGerant();
+
+  const [total, actifs, attente, termines] = await Promise.all([
+    compterCandidats(admin, null),
+    compterCandidats(admin, "actif"),
+    compterCandidats(admin, "en_attente"),
+    compterCandidats(admin, "formation_terminee"),
+  ]);
+
+  const valeurs = { total, actifs, attente, termines };
+  const donneesIndisponibles = Object.values(valeurs).some(
+    (valeur) => valeur === null
+  );
+
+  const dateAujourdhui = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Lome",
+  }).format(new Date());
+
   return (
     <div className="space-y-8">
       {/* En-tête de la page */}
-      <section>
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#0F766E]">
-          Vue générale
-        </p>
+      <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0F766E]">
+            Espace de gestion
+          </p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#101B35] sm:text-3xl">
+            Tableau de bord
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+            Retrouvez en un coup d'œil la situation des inscriptions de votre auto-école.
+          </p>
+        </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-[#101B35] sm:text-3xl">
-          Tableau de bord
-        </h1>
-
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-          Bienvenue dans votre espace de gestion AutoDesk.
-          Retrouvez ici les principales informations de votre auto-école.
+        <p className="text-sm font-medium capitalize text-slate-500">
+          {dateAujourdhui}
         </p>
       </section>
 
-      {/* Indicateurs */}
-      <section>
-        <div className="mb-4">
-          <h2 className="text-base font-bold text-[#101B35]">
-            Aperçu de l&aposactivité
+      {/* Bandeau principal */}
+      <section className="relative overflow-hidden rounded-3xl bg-[#101B35] px-6 py-7 text-white shadow-sm sm:px-8 sm:py-8">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[32px] border-white/[0.045]" />
+        <div className="pointer-events-none absolute -bottom-36 right-40 h-64 w-64 rounded-full border-[28px] border-[#0F766E]/20" />
+
+        <div className="relative z-10 max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-300">
+            AutoDesk · Gestion administrative
+          </p>
+          <h2 className="mt-3 text-xl font-bold leading-snug sm:text-2xl">
+            Une vision claire de vos inscriptions.
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Les données seront connectées aux modules de gestion.
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
+            Consultez les dossiers, suivez les statuts de formation et accédez rapidement à la gestion des candidats.
           </p>
         </div>
+      </section>
+
+      {/* Indicateurs réels */}
+      <section>
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[#101B35]">
+              Situation des candidats
+            </h2>
+            <p className="mt-1 text-xs text-slate-400">
+              Indicateurs calculés à partir des dossiers enregistrés.
+            </p>
+          </div>
+          <Link
+            href="/gerant/candidats"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#1D4ED8] transition hover:text-blue-800"
+          >
+            Voir tous les candidats <ArrowUpRight size={16} />
+          </Link>
+        </div>
+
+        {donneesIndisponibles && (
+          <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Certaines statistiques n'ont pas pu être chargées. Vérifie les autorisations Supabase et consulte le terminal.
+          </p>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {statistiques.map((stat) => {
             const Icon = stat.icon;
+            const valeur = valeurs[stat.key];
 
             return (
-              <div
-                key={stat.titre}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              <article
+                key={stat.key}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-500">
-                    {stat.titre}
-                  </p>
-
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D4ED8]/10 text-[#1D4ED8]">
-                    <Icon size={20} />
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-600">
+                      {stat.titre}
+                    </p>
+                    <p className="mt-4 text-3xl font-bold tracking-tight text-[#101B35]">
+                      {valeur === null ? "—" : valeur.toLocaleString("fr-FR")}
+                    </p>
+                  </div>
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${stat.iconStyle}`}>
+                    <Icon size={21} strokeWidth={1.9} />
                   </div>
                 </div>
-
-                <p className="mt-5 text-3xl font-bold tracking-tight text-[#101B35]">
-                  {stat.valeur}
-                </p>
-
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-3 text-xs leading-5 text-slate-400">
                   {stat.description}
                 </p>
-              </div>
+              </article>
             );
           })}
         </div>
       </section>
 
-      {/* Modules de gestion */}
-      <section>
-        <div className="mb-4">
-          <h2 className="text-base font-bold text-[#101B35]">
-            Modules de gestion
-          </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Les principaux domaines d'administration de votre auto-école.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {modules.map((module) => {
-            const Icon = module.icon;
-
-            return (
-              <div
-                key={module.titre}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F6F8FC] text-[#1D4ED8]">
-                    <Icon size={21} />
-                  </div>
-
-                  <ArrowRight
-                    size={18}
-                    className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#1D4ED8]"
-                  />
-                </div>
-
-                <h3 className="mt-5 text-sm font-bold text-[#101B35]">
-                  {module.titre}
-                </h3>
-
-                <p className="mt-2 text-xs leading-5 text-slate-500">
-                  {module.description}
-                </p>
-
-                <p className="mt-4 text-[11px] font-semibold text-[#0F766E]">
-                  Module à développer
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Activité récente */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-bold text-[#101B35]">
-          Activité récente
-        </h2>
-
-        <div className="py-10 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
-            <CalendarDays size={22} />
+      {/* Accès rapide au module disponible */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]">
+              <Users size={23} />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#101B35]">
+                Gestion des candidats
+              </h2>
+              <p className="mt-1 max-w-xl text-sm leading-6 text-slate-500">
+                Enregistrez de nouveaux candidats, consultez leurs dossiers et suivez leur situation administrative.
+              </p>
+            </div>
           </div>
 
-          <p className="mt-3 text-sm font-semibold text-slate-600">
-            Aucune activité à afficher
-          </p>
-
-          <p className="mt-1 text-xs text-slate-400">
-            Les dernières opérations apparaîtront ici lorsque les modules seront opérationnels.
-          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Link
+              href="/gerant/candidats"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#101B35] transition hover:bg-slate-50"
+            >
+              Consulter la liste
+            </Link>
+            <Link
+              href="/gerant/candidats/nouveau"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              Enregistrer un candidat <ArrowUpRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
     </div>
