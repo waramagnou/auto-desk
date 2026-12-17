@@ -44,7 +44,7 @@ export const gerantNavigation = [
         label: "Véhicules",
         href: "/gerant/vehicules",
         icon: CarFront,
-        enabled: false,
+        enabled: true,
       },
       {
         label: "Comptes utilisateurs",

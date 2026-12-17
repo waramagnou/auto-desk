@@ -24,12 +24,12 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#101B35] shadow-xl transition-transform duration-300 lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-300 lg:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
       {/* Logo */}
-      <div className="flex h-[88px] shrink-0 items-center justify-between border-b border-white/10 px-5">
+      <div className="flex h-[88px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
         <Link
           href={homeHref}
           onClick={onClose}
@@ -49,7 +49,7 @@ export default function Sidebar({
           type="button"
           onClick={onClose}
           aria-label="Fermer le menu"
-          className="ml-2 rounded-lg p-2 text-white/70 hover:bg-white/10 lg:hidden"
+          className="ml-2 rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
         >
           <X size={20} />
         </button>
@@ -82,8 +82,8 @@ export default function Sidebar({
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[13px] font-semibold transition-all duration-200 ${
                         active
-                          ? "bg-[#1D4ED8] text-white shadow-lg shadow-blue-950/20"
-                          : "text-slate-300 hover:bg-white/10 hover:text-white"
+                          ? "bg-blue-50 text-[#1D4ED8] shadow-sm"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-[#101B35]"
                       }`}
                     >
                       <Icon size={19} strokeWidth={1.9} />
@@ -98,12 +98,12 @@ export default function Sidebar({
       </nav>
 
       {/* Pied du menu */}
-      <div className="shrink-0 border-t border-white/10 p-4">
-        <div className="mb-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
-          <p className="text-sm font-semibold text-white">
+      <div className="shrink-0 border-t border-slate-100 p-4">
+        <div className="mb-3 rounded-xl border border-slate-100 bg-[#F6F8FC] p-3.5">
+          <p className="text-sm font-semibold text-[#101B35]">
             {spaceLabel}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-slate-500">
             AutoDesk · Espace de travail
           </p>
         </div>

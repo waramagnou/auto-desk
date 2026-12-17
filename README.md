@@ -70,7 +70,7 @@ Les opérations métier sont regroupées par domaine dans `features/`. Les compo
 
 ## Rôles
 
-- `gerant` : administration de l'auto-école, gestion des candidats et des moniteurs.
+- `gerant` : administration de l'auto-école, gestion des candidats, moniteurs et véhicules.
 - `moniteur` : accès à son espace et à son planning.
 - `candidat` : accès à son espace personnel et à ses examens.
 
@@ -82,13 +82,16 @@ Les comptes sont créés par le Gérant et activés par invitation. Il n'existe 
 - Le client Supabase navigateur utilise la clé publishable.
 - Le client Supabase administratif utilise `SUPABASE_SECRET_KEY` et doit rester côté serveur.
 - Les politiques RLS demeurent actives selon les règles définies dans Supabase.
-- Toute suppression définitive doit vérifier les dépendances historiques avant d'effacer un compte ou un dossier.
+- La suppression définitive d'un candidat peut supprimer aussi son historique. Elle doit obligatoirement passer par la fonction SQL transactionnelle `public.supprimer_candidat_avec_historique` après confirmation explicite.
+- Un véhicule associé à une séance ne peut pas être supprimé ; il doit être marqué « Hors service ».
 - Ne jamais ajouter une clé, un mot de passe ou un jeton dans Git.
 
 ## Décisions métier importantes
 
 - Le Gérant programme les séances de conduite.
 - Les paiements sont enregistrés par le Gérant ; aucun paiement direct en ligne n'est prévu.
+- Le Gérant gère le parc automobile ; les états d'un véhicule sont `disponible`, `en_maintenance` et `hors_service`.
+- Un véhicule utilisé dans une séance ne peut pas être supprimé ; il doit être passé hors service pour préserver l'historique.
 - Le Moniteur ne gère pas la banque de questions.
 - Seul le Gérant gère les catégories et les questions.
 - Le module pédagogique utilise des examens blancs chronométrés, sans afficher les corrections détaillées au candidat.
@@ -98,6 +101,8 @@ Les comptes sont créés par le Gérant et activés par invitation. Il n'existe 
 Les scripts SQL complémentaires se trouvent dans `supabase/sql/`. Lire les commentaires de chaque script et vérifier l'environnement avant exécution.
 
 Pour le module Moniteurs, exécuter `supabase/sql/moniteurs-setup.sql` dans le SQL Editor du projet Supabase utilisé par `.env.local`.
+
+Pour le module Véhicules et la suppression complète des candidats, exécuter `supabase/sql/phase3-vehicules-et-suppression-candidats.sql`. Lire attentivement les commentaires : la fonction de suppression efface explicitement les séances, paiements et tentatives d'examens du candidat sélectionné.
 
 ## Contributions et modifications
 

@@ -36,14 +36,14 @@ export default function LogoutButton() {
         type="button"
         onClick={handleLogout}
         disabled={isLoading}
-        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
+        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
       >
         <LogOut size={19} />
         {isLoading ? "Déconnexion..." : "Déconnexion"}
       </button>
 
       {message && (
-        <p className="px-3 pt-2 text-xs text-red-300">
+        <p className="px-3 pt-2 text-xs text-red-600">
           {message}
         </p>
       )}

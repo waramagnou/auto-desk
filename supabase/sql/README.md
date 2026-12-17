@@ -4,21 +4,21 @@ Exécuter les scripts depuis **Supabase Dashboard → SQL Editor**, sur le même
 
 ## `moniteurs-setup.sql`
 
-Ce script prépare les colonnes professionnelles et les autorisations serveur nécessaires au module Moniteurs.
+Prépare les colonnes professionnelles, la génération des matricules et les autorisations serveur nécessaires au module Moniteurs. Il ne crée aucun utilisateur.
 
-Il suppose que le schéma existant contient déjà :
-- `public.moniteurs.id`
-- `public.moniteurs.personne_id`
-- `public.seances_conduite.moniteur_id`
-- La relation `fk_moniteurs_personne` entre `moniteurs.personne_id` et `personnes.id`
+## `phase3-vehicules-et-suppression-candidats.sql`
 
-Le script effectue une vérification préalable de `id`, `personne_id` et `moniteur_id`. Il s'arrête avec un message explicite si la structure est différente.
+Prépare le module Véhicules et la suppression complète des candidats :
 
-Il ajoute :
-- `numero_matricule` avec génération automatique `MON-AAAA-000001`
-- `date_embauche`
-- `specialite`
+- vérifie les colonnes existantes de `public.vehicules` et les valeurs du type `public.statut_vehicule` ;
+- détecte les immatriculations en doublon avant de créer un index unique normalisé (majuscules, espaces supprimés) ;
+- active RLS sur `vehicules`, retire l'accès direct à `anon` et `authenticated`, et accorde les privilèges nécessaires à `service_role` ;
+- crée `public.supprimer_candidat_avec_historique(uuid)`, une fonction `SECURITY DEFINER` transactionnelle exécutable uniquement par `service_role`.
 
-Il active RLS sur `moniteurs`, retire les privilèges directs de `anon` et `authenticated`, puis accorde les droits nécessaires à `service_role`.
+La fonction de suppression supprime explicitement les séances, paiements et tentatives d'examens d'un candidat, puis son dossier, son profil et sa fiche personnelle. Les questions/réponses attachées aux tentatives sont supprimées par les contraintes `ON DELETE CASCADE` déjà présentes. Les contraintes `ON DELETE RESTRICT` directes restent en place : elles protègent contre les suppressions SQL ordinaires et les suppressions non prévues.
 
-Le script ne crée aucun compte Auth, ne crée aucun moniteur et ne modifie aucune donnée personnelle.
+La fonction refuse la suppression lorsque la même fiche personnelle est aussi rattachée à un dossier moniteur.
+
+Après cette transaction PostgreSQL, le serveur supprime séparément le compte dans Supabase Auth. Si cette deuxième étape échoue, le dossier métier est supprimé et le profil ayant été retiré, mais l'utilisateur Auth doit encore être supprimé manuellement dans **Authentication → Users**.
+
+**Attention :** la suppression du candidat avec son historique est irréversible. Effectuer les premiers tests sur des données fictives.
