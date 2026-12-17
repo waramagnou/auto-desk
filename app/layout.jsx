@@ -1,27 +1,18 @@
-
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
-// Police principale de l'application
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-// Métadonnées générales de l'application
 export const metadata = {
   title: {
-    default: "Auto-école | Gestion administrative et pédagogique",
-    template: "%s | Auto-école",
+    default: "AutoDesk | Gestion d'auto-école",
+    template: "%s | AutoDesk",
   },
   description:
-    "Plateforme web intégrée de gestion administrative et de suivi pédagogique d'une auto-école.",
+    "AutoDesk centralise la gestion administrative et le suivi pédagogique de votre auto-école.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={inter.variable}>
+    <html lang="fr">
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}
       </body>
