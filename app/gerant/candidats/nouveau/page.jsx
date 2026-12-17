@@ -1,7 +1,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, UserPlus } from "lucide-react";
-import { creerCandidat } from "@/features/candidats/actions";
+import { creerCandidat } from "@/features/candidats/actions/create";
 import { requireGerant } from "@/features/candidats/server";
 
 const erreurs = {

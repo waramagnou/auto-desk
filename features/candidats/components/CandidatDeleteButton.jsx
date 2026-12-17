@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { supprimerCandidat } from "@/features/candidats/actions";
+import { supprimerCandidat } from "@/features/candidats/actions/delete";
 
 export default function CandidatDeleteButton({ candidatId }) {
   const [confirmation, setConfirmation] = useState("");

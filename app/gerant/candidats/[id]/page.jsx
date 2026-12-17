@@ -12,38 +12,13 @@ import {
   FileText,
   Pencil,
   CheckCircle2,
-  CircleAlert,
 } from "lucide-react";
 
 import { requireGerant } from "@/features/candidats/server";
 import CandidatDeleteButton from "@/features/candidats/components/CandidatDeleteButton";
+import { formatLongDate as dateFr, formatCurrency as montantFCFA } from "@/lib/utils/formatters";
 
-const statuts = {
-  en_attente: ["En attente", "bg-amber-50 text-amber-700"],
-  actif: ["Actif", "bg-emerald-50 text-emerald-700"],
-  suspendu: ["Suspendu", "bg-orange-50 text-orange-700"],
-  formation_terminee: ["Formation terminée", "bg-blue-50 text-blue-700"],
-  abandonne: ["Abandonné", "bg-slate-100 text-slate-600"],
-};
-
-function dateFr(date) {
-  if (!date) return "Non renseignée";
-
-  return new Date(`${date}T00:00:00`).toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function montantFCFA(value) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "XOF",
-    maximumFractionDigits: 0,
-  }).format(Number(value || 0));
-}
+import { CANDIDAT_STATUS_PRESENTATION as statuts } from "@/features/candidats/constants";
 
 function Information({ icon: Icon, label, value }) {
   return (
@@ -129,14 +104,12 @@ export default async function CandidatDetailPage({ params, searchParams }) {
   );
   const solde = totalFormation - totalPaye;
 
-  const statut = statuts[candidat.statut] || [
-    candidat.statut,
-    "bg-slate-100 text-slate-600",
-  ];
+  const statut = statuts[candidat.statut] || {
+    label: candidat.statut,
+    className: "bg-slate-100 text-slate-600",
+  };
 
   const erreurs = {
-    compte: "Le compte associé à ce candidat est introuvable.",
-    activation: "Impossible de modifier l'accès au compte.",
     verification_suppression: "Impossible de vérifier l'historique du candidat.",
     suppression_historique:
         "Suppression refusée : ce candidat possède des séances, des paiements ou des examens enregistrés. Son historique doit être conservé.",
@@ -144,6 +117,8 @@ export default async function CandidatDetailPage({ params, searchParams }) {
     suppression_dossier: "Impossible de supprimer le dossier du candidat.",
     suppression_personne: "Le dossier a été supprimé, mais la fiche personnelle n'a pas pu être supprimée. Une vérification est nécessaire.",
   };
+
+  const messageErreur = typeof query?.erreur === "string" ? erreurs[query.erreur] : null;
 
   return (
     <div className="space-y-7">
@@ -188,6 +163,12 @@ export default async function CandidatDetailPage({ params, searchParams }) {
 
 
 
+      {messageErreur && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+          {messageErreur}
+        </div>
+      )}
+
       {/* Messages de confirmation */}
       {query?.updated === "1" && (
         <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
@@ -196,26 +177,12 @@ export default async function CandidatDetailPage({ params, searchParams }) {
         </div>
       )}
 
-      {query?.compte === "desactive" && (
-        <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
-          <CircleAlert size={19} />
-          L'accès au compte du candidat a été désactivé.
-        </div>
-      )}
-
-      {query?.compte === "active" && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
-          <CheckCircle2 size={19} />
-          Le compte du candidat est de nouveau actif.
-        </div>
-      )}
-
       {/* Statut administratif et compte */}
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-slate-500">Statut de formation</p>
-          <span className={`mt-3 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${statut[1]}`}>
-            {statut[0]}
+          <span className={`mt-3 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${statut.className}`}>
+            {statut.label}
           </span>
         </div>
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  CheckCircle2,
+  UserRound,
   Clock3,
   GraduationCap,
   Users,
@@ -31,10 +31,10 @@ const statistiques = [
     iconStyle: "bg-amber-50 text-amber-700",
   },
   {
-    key: "termines",
-    titre: "Formation terminée",
-    description: "Candidats ayant terminé leur formation",
-    icon: CheckCircle2,
+    key: "moniteurs",
+    titre: "Moniteurs enregistrés",
+    description: "Effectif de l'équipe pédagogique",
+    icon: UserRound,
     iconStyle: "bg-emerald-50 text-emerald-700",
   },
 ];
@@ -58,17 +58,30 @@ async function compterCandidats(admin, statut) {
   return count ?? 0;
 }
 
+async function compterMoniteurs(admin) {
+  const { count, error } = await admin
+    .from("moniteurs")
+    .select("id", { count: "exact", head: true });
+
+  if (error) {
+    console.error("Erreur de comptage des moniteurs :", error);
+    return null;
+  }
+
+  return count ?? 0;
+}
+
 export default async function GerantPage() {
   const { admin } = await requireGerant();
 
-  const [total, actifs, attente, termines] = await Promise.all([
+  const [total, actifs, attente, moniteurs] = await Promise.all([
     compterCandidats(admin, null),
     compterCandidats(admin, "actif"),
     compterCandidats(admin, "en_attente"),
-    compterCandidats(admin, "formation_terminee"),
+    compterMoniteurs(admin),
   ]);
 
-  const valeurs = { total, actifs, attente, termines };
+  const valeurs = { total, actifs, attente, moniteurs };
   const donneesIndisponibles = Object.values(valeurs).some(
     (valeur) => valeur === null
   );
@@ -206,6 +219,40 @@ export default async function GerantPage() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               Enregistrer un candidat <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Accès rapide au module Moniteurs */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0F766E]">
+              <UserRound size={23} />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#101B35]">
+                Gestion des moniteurs
+              </h2>
+              <p className="mt-1 max-w-xl text-sm leading-6 text-slate-500">
+                Enregistrez les moniteurs, gérez leurs informations professionnelles et leurs accès à AutoDesk.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Link
+              href="/gerant/moniteurs"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#101B35] transition hover:bg-slate-50"
+            >
+              Consulter la liste
+            </Link>
+            <Link
+              href="/gerant/moniteurs/nouveau"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800"
+            >
+              Enregistrer un moniteur <ArrowUpRight size={16} />
             </Link>
           </div>
         </div>

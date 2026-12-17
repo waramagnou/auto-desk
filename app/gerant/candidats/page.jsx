@@ -8,48 +8,9 @@ import {
 } from "lucide-react";
 
 import { requireGerant } from "@/features/candidats/server";
+import { formatDate as dateFr, formatCurrency as montantFCFA } from "@/lib/utils/formatters";
 
-const statuts = {
-  en_attente: {
-    label: "En attente",
-    style: "bg-amber-50 text-amber-700",
-  },
-  actif: {
-    label: "Actif",
-    style: "bg-emerald-50 text-emerald-700",
-  },
-  suspendu: {
-    label: "Suspendu",
-    style: "bg-orange-50 text-orange-700",
-  },
-  formation_terminee: {
-    label: "Formation terminée",
-    style: "bg-blue-50 text-blue-700",
-  },
-  abandonne: {
-    label: "Abandonné",
-    style: "bg-slate-100 text-slate-600",
-  },
-};
-
-function dateFr(date) {
-  if (!date) return "—";
-
-  return new Date(`${date}T00:00:00`).toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function montantFCFA(value) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "XOF",
-    maximumFractionDigits: 0,
-  }).format(Number(value || 0));
-}
+import { CANDIDAT_STATUS_PRESENTATION as statuts } from "@/features/candidats/constants";
 
 export default async function CandidatsPage({ searchParams }) {
   const { admin } = await requireGerant();
@@ -408,7 +369,7 @@ export default async function CandidatsPage({ searchParams }) {
                       <td className="px-4 py-4">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${
-                            statut?.style || "bg-slate-100 text-slate-600"
+                            statut?.className || "bg-slate-100 text-slate-600"
                           }`}
                         >
                           {statut?.label || candidat.statut}
