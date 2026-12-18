@@ -14,6 +14,7 @@ const erreurs = {
   email_auth: "Impossible de modifier l'adresse e-mail du compte candidat.",
   compte: "Le compte d'authentification du candidat est introuvable.",
   donnees: "Vérifie le statut et le coût de formation.",
+  cout_inferieur_paiements: "Le coût total ne peut pas être inférieur au montant déjà versé par ce candidat.",
   date: "La date de naissance est invalide.",
   modification: "Une erreur est survenue pendant la modification.",
   technique: "Une erreur technique est survenue.",

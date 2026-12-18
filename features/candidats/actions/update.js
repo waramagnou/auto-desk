@@ -195,6 +195,9 @@ export async function modifierCandidat(formData) {
       });
     }
 
+    if (updateCandidatError.code === "23514" && String(updateCandidatError.message || "").includes("COUT_INFERIEUR_AUX_PAIEMENTS")) {
+      redirect(`${urlErreur}?erreur=cout_inferieur_paiements`);
+    }
     redirect(`${urlErreur}?erreur=modification`);
   }
 
