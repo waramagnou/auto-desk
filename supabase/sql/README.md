@@ -22,3 +22,17 @@ La fonction refuse la suppression lorsque la même fiche personnelle est aussi r
 Après cette transaction PostgreSQL, le serveur supprime séparément le compte dans Supabase Auth. Si cette deuxième étape échoue, le dossier métier est supprimé et le profil ayant été retiré, mais l'utilisateur Auth doit encore être supprimé manuellement dans **Authentication → Users**.
 
 **Attention :** la suppression du candidat avec son historique est irréversible. Effectuer les premiers tests sur des données fictives.
+
+
+## `phase4-seances-paiements.sql`
+
+Prépare les modules de planification des séances et de gestion des paiements :
+
+- complète `seances_conduite` avec les observations, le créateur et les horodatages ;
+- complète `paiements` avec la référence, les observations, l'enregistreur et l'horodatage ;
+- vérifie que les trois contraintes PostgreSQL anti-chevauchement des candidats, moniteurs et véhicules existent toujours ;
+- active RLS et réserve les opérations aux actions serveur utilisant `service_role` ;
+- empêche un paiement de dépasser le solde restant, y compris en cas de deux enregistrements simultanés ;
+- empêche la réduction du coût de formation en dessous du total déjà payé.
+
+Ce script est additif et ne supprime aucune séance ni aucun paiement. Il doit être exécuté après les scripts initiaux de création de la base et après la phase 3.

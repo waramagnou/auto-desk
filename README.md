@@ -70,7 +70,7 @@ Les opérations métier sont regroupées par domaine dans `features/`. Les compo
 
 ## Rôles
 
-- `gerant` : administration de l'auto-école, gestion des candidats, moniteurs et véhicules.
+- `gerant` : administration de l'auto-école, gestion des candidats, moniteurs, véhicules, séances et paiements.
 - `moniteur` : accès à son espace et à son planning.
 - `candidat` : accès à son espace personnel et à ses examens.
 
@@ -103,6 +103,8 @@ Les scripts SQL complémentaires se trouvent dans `supabase/sql/`. Lire les comm
 Pour le module Moniteurs, exécuter `supabase/sql/moniteurs-setup.sql` dans le SQL Editor du projet Supabase utilisé par `.env.local`.
 
 Pour le module Véhicules et la suppression complète des candidats, exécuter `supabase/sql/phase3-vehicules-et-suppression-candidats.sql`. Lire attentivement les commentaires : la fonction de suppression efface explicitement les séances, paiements et tentatives d'examens du candidat sélectionné.
+
+Pour les modules Séances de conduite et Paiements, exécuter ensuite `supabase/sql/phase4-seances-paiements.sql`. Ce script complète les colonnes de suivi, active les droits du serveur, vérifie les trois contraintes anti-chevauchement et ajoute le contrôle PostgreSQL du solde de formation. Il ne supprime aucune donnée existante.
 
 ## Contributions et modifications
 

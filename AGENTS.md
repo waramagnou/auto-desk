@@ -79,10 +79,15 @@ Le Gérant crée les comptes et envoie les invitations. Il n'existe pas d'inscri
 
 ### Séances et paiements
 
-- Seul le Gérant programme les séances de conduite.
+- Seul le Gérant programme, modifie et annule les séances de conduite.
 - Les candidats ne demandent pas de séance depuis l'application.
-- Les paiements sont enregistrés par le Gérant.
-- Aucun paiement direct en ligne n'est prévu.
+- Les séances utilisent les statuts `planifiee`, `en_cours`, `terminee`, `annulee` et `absence`.
+- Une séance effectuée doit enregistrer une durée réelle positive ; les séances annulées ou marquées en absence restent dans l'historique.
+- Les contraintes PostgreSQL `ex_seances_candidat_chevauchement`, `ex_seances_moniteur_chevauchement` et `ex_seances_vehicule_chevauchement` protègent les ressources contre les chevauchements.
+- Les paiements sont enregistrés par le Gérant ; aucun paiement direct en ligne n'est prévu.
+- Le total versé est la somme des paiements ; le solde est calculé à partir du coût total de formation moins les versements.
+- PostgreSQL refuse un nouveau paiement qui dépasse le solde et refuse aussi de diminuer le coût de formation sous le total déjà payé.
+- Les séances et paiements sont consultés et modifiés exclusivement par les actions serveur utilisant le client administratif ; les accès SQL directs des rôles `anon` et `authenticated` restent révoqués.
 
 ### Pédagogie
 

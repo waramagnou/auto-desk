@@ -151,6 +151,13 @@ export default async function CandidatDetailPage({ params, searchParams }) {
               <Pencil size={17} />
               Modifier le dossier
             </Link>
+            <Link
+              href={`/gerant/paiements/${id}`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-[#101B35] hover:bg-slate-50"
+            >
+              <Wallet size={17} />
+              Gérer les paiements
+            </Link>
 
             <CandidatDeleteButton candidatId={id} />
           </div>
