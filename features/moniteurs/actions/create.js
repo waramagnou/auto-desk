@@ -46,7 +46,7 @@ export async function creerMoniteur(formData) {
   const { data: invitation, error: invitationError } =
     await admin.auth.admin.inviteUserByEmail(email, {
       data: { nom, prenom, role: "moniteur" },
-      redirectTo: `${appUrl}/definir-mot-de-passe`,
+      redirectTo: `${appUrl}/auth/confirm`,
     });
 
   if (invitationError || !invitation?.user?.id) {

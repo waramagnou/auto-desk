@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ConnexionPage() {
@@ -535,6 +536,13 @@ const handleSubmit = async (event) => {
 
               <p className="mt-2 text-[11px] text-slate-400">
                 Gestion administrative et suivi pédagogique.
+              </p>
+
+              <p className="mt-4 text-xs text-slate-500">
+                Découvrir les interfaces sans compte :{" "}
+                <Link href="/demo/candidat" className="font-semibold text-blue-700 hover:text-blue-900">Espace candidat</Link>
+                {" · "}
+                <Link href="/demo/moniteur" className="font-semibold text-blue-700 hover:text-blue-900">Espace moniteur</Link>
               </p>
 
             </div>

@@ -11,6 +11,7 @@ import {
   ClipboardList,
   ChartColumn,
   Settings,
+  LockKeyhole,
 } from "lucide-react";
 
 export const gerantNavigation = [
@@ -80,22 +81,16 @@ export const gerantNavigation = [
     title: "Pédagogie",
     items: [
       {
-        label: "Catégories",
-        href: "/gerant/pedagogie/categories",
-        icon: FolderOpen,
-        enabled: false,
-      },
-      {
         label: "Banque de questions",
         href: "/gerant/pedagogie/questions",
         icon: BookOpen,
-        enabled: false,
+        enabled: true,
       },
       {
         label: "Examens blancs",
         href: "/gerant/pedagogie/examens",
         icon: ClipboardList,
-        enabled: false,
+        enabled: true,
       },
     ],
   },
@@ -135,6 +130,25 @@ export const moniteurNavigation = [
         icon: CalendarDays,
         enabled: true,
       },
+      {
+        label: "Mot de passe",
+        href: "/moniteur/securite",
+        icon: LockKeyhole,
+        enabled: true,
+      },
+    ],
+  },
+];
+
+export const candidatNavigation = [
+  {
+    title: "Mon espace",
+    items: [
+      { label: "Tableau de bord", href: "/candidat", icon: LayoutDashboard, enabled: true },
+      { label: "Examens blancs", href: "/candidat/examens", icon: ClipboardList, enabled: true },
+      { label: "Historique des examens", href: "/candidat/examens/historique", icon: ChartColumn, enabled: true },
+      { label: "Mon planning", href: "/candidat/planning", icon: CalendarDays, enabled: true },
+      { label: "Mot de passe", href: "/candidat/securite", icon: LockKeyhole, enabled: true },
     ],
   },
 ];

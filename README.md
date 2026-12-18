@@ -74,7 +74,7 @@ Les opérations métier sont regroupées par domaine dans `features/`. Les compo
 - `moniteur` : accès à son espace et à son planning.
 - `candidat` : accès à son espace personnel et à ses examens.
 
-Les comptes sont créés par le Gérant et activés par invitation. Il n'existe pas d'inscription publique libre.
+Les comptes sont créés par le Gérant et activés par invitation e-mail via le callback `/auth/confirm`, puis définition d'un mot de passe sur `/definir-mot-de-passe`. Il n'existe pas d'inscription publique libre.
 
 ## Sécurité
 
@@ -93,7 +93,7 @@ Les comptes sont créés par le Gérant et activés par invitation. Il n'existe 
 - Le Gérant gère le parc automobile ; les états d'un véhicule sont `disponible`, `en_maintenance` et `hors_service`.
 - Un véhicule utilisé dans une séance ne peut pas être supprimé ; il doit être passé hors service pour préserver l'historique.
 - Le Moniteur ne gère pas la banque de questions.
-- Seul le Gérant gère les catégories et les questions.
+- Seul le Gérant gère la banque de questions ; aucune catégorie de question n’est utilisée.
 - Le module pédagogique utilise des examens blancs chronométrés, sans afficher les corrections détaillées au candidat.
 
 ## Supabase
@@ -116,3 +116,26 @@ Avant toute modification importante :
 4. Faire une modification ciblée.
 5. Lancer `npm run lint` et `npm run build`.
 6. Tester la fonctionnalité avec les rôles concernés.
+
+
+
+## Phase 6 — Banque de questions sans catégories et examens par code
+
+La banque de questions ne comporte plus de catégories. Le Gérant enregistre directement l'énoncé, les propositions, une ou plusieurs bonnes réponses et, si nécessaire, une illustration. Les espaces Candidat et Moniteur sont des espaces autonomes, chacun avec son propre tableau de bord et ses routes protégées par authentification.
+
+Le Gérant planifie un examen blanc pour un candidat précis. AutoDesk génère un code personnel de huit caractères, valable pendant la période choisie. Le candidat saisit ce code dans son espace pour démarrer l'épreuve chronométrée. La notation est stricte et réalisée côté serveur ; le navigateur ne reçoit jamais les bonnes réponses.
+
+### Migration Phase 6
+
+Après les scripts des phases précédentes et après avoir vérifié que les tables QCM/examens et le bucket `illustrations-questions` existent, exécuter `supabase/sql/phase6-sans-categories-examens-par-code.sql` dans Supabase SQL Editor. **Ne pas relancer l'ancienne migration Phase 5.** La migration Phase 6 supprime l'ancienne table des catégories et les colonnes de rattachement, mais conserve les questions, propositions, corrections, illustrations et tentatives. Elle ajoute les programmes d'examens, les codes d'accès et la vue du tableau de bord.
+
+### Aperçu des espaces
+
+- Démonstration candidat : `http://localhost:3000/demo/candidat`
+- Démonstration moniteur : `http://localhost:3000/demo/moniteur`
+
+Ces deux routes de démonstration sont publiques et n'affichent que des données fictives. Les routes métier `/candidat` et `/moniteur` restent protégées : un utilisateur doit accepter son invitation et se connecter avec son compte. Le candidat et le moniteur peuvent ensuite modifier leur mot de passe depuis leur espace personnel.
+
+Les paramètres initiaux des examens (20 questions, 30 minutes, 80 %) sont des valeurs provisoires configurables par le Gérant et ne constituent pas un barème officiel.
+
+**Téléversement des illustrations :** la limite des Server Actions est configurée à 6 Mo afin de prendre en charge les images JPEG, PNG et WebP jusqu'à 5 Mo.
