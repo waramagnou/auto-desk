@@ -91,11 +91,13 @@ Le Gérant crée les comptes et envoie les invitations. Il n'existe pas d'inscri
 
 ### Pédagogie
 
-- Seul le Gérant gère les catégories et la banque de questions.
+- Seul le Gérant gère la banque de questions ; aucune catégorie de question n’est utilisée.
 - Seuls les examens blancs chronométrés sont prévus.
 - Une question peut avoir plusieurs bonnes réponses.
 - Notation exacte : l'ensemble choisi doit correspondre exactement aux réponses correctes.
 - Le candidat ne voit ni le nombre de bonnes réponses ni les corrections détaillées après examen.
+- Le Gérant planifie un examen blanc nominatif et communique au candidat un code d'accès personnel et temporaire.
+- Les routes réelles `/candidat` et `/moniteur` restent protégées par l'authentification et le rôle ; les routes `/demo/candidat` et `/demo/moniteur` sont des aperçus statiques sans données réelles.
 
 ## 5. Supabase et sécurité
 
