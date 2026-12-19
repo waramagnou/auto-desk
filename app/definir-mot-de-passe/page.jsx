@@ -1,16 +1,14 @@
-
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { LockKeyhole } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function DefinirMotDePassePage() {
-  const router = useRouter();
-
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -32,31 +30,29 @@ export default function DefinirMotDePassePage() {
 
     try {
       const supabase = createClient();
+      const { data, error } = await supabase.auth.updateUser({ password });
 
-      const { error } = await supabase.auth.updateUser({
-        password,
-      });
-
-      if (error) {
+      if (error || !data?.user?.id) {
         console.error("Erreur de définition du mot de passe :", error);
         setMessage(
-          "Impossible de définir votre mot de passe. Votre invitation est peut-être expirée."
+          "Impossible de définir votre mot de passe. Le lien d'invitation a peut-être expiré. Demandez au Gérant de vous renvoyer une invitation."
         );
         setLoading(false);
         return;
       }
 
-      await supabase.auth.signOut();
-
-      router.replace("/connexion?activation=success");
-      router.refresh();
-
+      // Ne surtout pas appeler signOut() ici : l'utilisateur doit conserver
+      // la session créée lors de la validation du lien d'invitation.
+      window.location.replace("/auth/apres-activation");
     } catch (error) {
-      console.error(error);
-      setMessage("Une erreur inattendue est survenue.");
+      console.error("Erreur après définition du mot de passe :", error);
+      setMessage("Une erreur inattendue est survenue. Réessaie.");
       setLoading(false);
     }
   };
+
+  const inputClass =
+    "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-12 text-sm text-[#101B35] outline-none transition placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F6F8FC] px-4 py-10">
@@ -66,52 +62,70 @@ export default function DefinirMotDePassePage() {
         </div>
 
         <div className="mt-6 text-center">
-          <h1 className="text-2xl font-bold text-[#101B35]">
-            Activer votre compte
-          </h1>
-
+          <h1 className="text-2xl font-bold text-[#101B35]">Activer votre compte</h1>
           <p className="mt-2 text-sm leading-6 text-slate-500">
-            Définissez votre mot de passe personnel pour accéder à AutoDesk.
+            Choisissez votre mot de passe personnel pour accéder directement à votre espace AutoDesk.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <label className="block">
-            <span className="text-sm font-semibold text-[#101B35]">
-              Nouveau mot de passe
+            <span className="text-sm font-semibold text-[#101B35]">Nouveau mot de passe</span>
+            <span className="relative block">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="8 caractères minimum"
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 transition hover:text-slate-700"
+              >
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
             </span>
-
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              placeholder="8 caractères minimum"
-              className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100"
-            />
           </label>
 
           <label className="block">
-            <span className="text-sm font-semibold text-[#101B35]">
-              Confirmer le mot de passe
+            <span className="text-sm font-semibold text-[#101B35]">Confirmer le mot de passe</span>
+            <span className="relative block">
+              <input
+                type={showConfirmation ? "text" : "password"}
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="Répéter le mot de passe"
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmation((visible) => !visible)}
+                aria-label={showConfirmation ? "Masquer la confirmation" : "Afficher la confirmation"}
+                aria-pressed={showConfirmation}
+                className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 transition hover:text-slate-700"
+              >
+                {showConfirmation ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
             </span>
-
-            <input
-              type="password"
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              placeholder="Répéter le mot de passe"
-              className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100"
-            />
           </label>
 
+          <div className="flex items-start gap-2 rounded-xl bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800">
+            <ShieldCheck size={16} className="mt-0.5 shrink-0" />
+            <p>Utilisez au moins 8 caractères. Après validation, vous serez connecté automatiquement et dirigé vers votre tableau de bord.</p>
+          </div>
+
           {message && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
               {message}
             </p>
           )}

@@ -30,17 +30,28 @@ function lireOptions(formData) {
 }
 
 async function questionUtiliseeDansUnExamen(admin, questionId) {
-  const { data, error } = await admin
-    .from("questions_tentatives_examens_blancs")
-    .select("question_id")
-    .eq("question_id", questionId)
-    .limit(1);
+  const [tentativesResult, programmesResult] = await Promise.all([
+    admin
+      .from("questions_tentatives_examens_blancs")
+      .select("question_id")
+      .eq("question_id", questionId)
+      .limit(1),
+    admin
+      .from("questions_programmes_examens_blancs")
+      .select("question_id")
+      .eq("question_id", questionId)
+      .limit(1),
+  ]);
 
-  if (error) {
-    console.error("Vérification de l'historique des examens :", error);
+  if (tentativesResult.error || programmesResult.error) {
+    console.error(
+      "Vérification de l'historique des examens :",
+      tentativesResult.error || programmesResult.error
+    );
     throw new Error("Impossible de vérifier l'historique de cette question.");
   }
-  return (data || []).length > 0;
+  return (tentativesResult.data || []).length > 0 ||
+    (programmesResult.data || []).length > 0;
 }
 
 async function televerserIllustration(admin, file, questionId) {
