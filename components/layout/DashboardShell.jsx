@@ -13,7 +13,10 @@ export default function DashboardShell({
   homeHref = "/gerant",
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   const closeSidebar = () => setSidebarOpen(false);
+  const toggleSidebar = () => setSidebarCollapsed((collapsed) => !collapsed);
 
   return (
     <div className="min-h-screen bg-[#F6F8FC]">
@@ -32,13 +35,16 @@ export default function DashboardShell({
         navigation={navigation}
         spaceLabel={spaceLabel}
         homeHref={homeHref}
+        collapsed={sidebarCollapsed}
       />
 
-      <div className="min-h-screen lg:pl-[280px]">
+      <div className={`min-h-screen transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-[84px]" : "lg:pl-[280px]"}`}>
         <Header
           userEmail={userEmail}
           userName={userName}
           onOpenSidebar={() => setSidebarOpen(true)}
+          onToggleSidebar={toggleSidebar}
+          sidebarCollapsed={sidebarCollapsed}
           spaceLabel={spaceLabel}
         />
 

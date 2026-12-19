@@ -96,7 +96,7 @@ Le Gérant crée les comptes et envoie les invitations. Il n'existe pas d'inscri
 - Une question peut avoir plusieurs bonnes réponses.
 - Notation exacte : l'ensemble choisi doit correspondre exactement aux réponses correctes.
 - Le candidat ne voit ni le nombre de bonnes réponses ni les corrections détaillées après examen.
-- Le Gérant planifie un examen blanc nominatif et communique au candidat un code d'accès personnel et temporaire.
+- Le Gérant planifie un examen blanc pour un ou plusieurs candidats en formation dont le compte est actif et communique un code d'accès commun et temporaire. Chaque participant possède une tentative, un chronomètre et un résultat distincts.
 - Les routes réelles `/candidat` et `/moniteur` restent protégées par l'authentification et le rôle ; les routes `/demo/candidat` et `/demo/moniteur` sont des aperçus statiques sans données réelles.
 
 ## 5. Supabase et sécurité
@@ -171,3 +171,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+
+## Phase 7 — invitations et examens collectifs
+
+- Après validation de l'invitation, le candidat ou moniteur définit son mot de passe sans être déconnecté ; `/auth/apres-activation` vérifie son profil en base et l'envoie vers le bon espace.
+- Les nouveaux examens blancs utilisent `examens_blancs_participants`. Les programmes Phase 6 (individuels) restent pris en charge.
+- L'unicité des tentatives doit être respectée par couple `(programme_id, candidat_id)`, pas par programme seul.
+- Chaque espace de travail utilise le `DashboardShell` commun et son menu latéral rétractable.

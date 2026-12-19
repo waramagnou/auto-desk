@@ -37,7 +37,7 @@ export async function creerCandidat(formData) {
 
   if (existingPerson) redirect(`${baseUrl}?erreur=email`);
 
-  const appUrl = process.env.APP_URL || "http://localhost:3000";
+  const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, "");
   const { data: invitation, error: invitationError } =
     await admin.auth.admin.inviteUserByEmail(email, {
       data: { nom, prenom, role: "candidat" },

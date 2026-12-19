@@ -70,9 +70,14 @@ export async function creerCandidat(formData) {
         prenom,
         role: "candidat",
         },
-        redirectTo: `${appUrl}/definir-mot-de-passe`,
+        redirectTo: `${appUrl}/auth/confirm`,
     });
 
+
+  if (invitationError || !invitation?.user?.id) {
+    console.error("Erreur lors de l'envoi de l'invitation candidat :", invitationError);
+    redirect("/gerant/candidats/nouveau?erreur=invitation");
+  }
 
   const userId = invitation.user.id;
 

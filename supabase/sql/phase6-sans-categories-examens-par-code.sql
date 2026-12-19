@@ -386,6 +386,25 @@ CREATE POLICY gerant_gerer_reponses_correctes_auto_desk
 GRANT SELECT, INSERT, UPDATE, DELETE
   ON public.questions, public.options_reponse, public.reponses_correctes_questions
   TO authenticated;
+
+-- Le serveur Next.js utilise createAdminClient() avec SUPABASE_SECRET_KEY.
+-- Ce client agit sous le rôle service_role : ses droits SQL doivent donc être
+-- explicites, indépendamment des droits accordés au rôle authenticated.
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON public.questions, public.options_reponse, public.reponses_correctes_questions
+  TO service_role;
+
+-- Les espaces d'examen utilisent également ces trois tables historiques.
+-- Le client administratif Next.js doit pouvoir lire et enregistrer les
+-- tentatives, les questions affectées à chaque tentative et les choix.
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON TABLE
+    public.tentatives_examens_blancs,
+    public.questions_tentatives_examens_blancs,
+    public.reponses_examens_blancs
+  TO service_role;
+
 REVOKE ALL
   ON public.questions, public.options_reponse, public.reponses_correctes_questions
   FROM anon;
@@ -487,4 +506,7 @@ SELECT
   has_table_privilege('service_role', 'public.configuration_examens_blancs', 'SELECT') AS lecture_configuration,
   has_table_privilege('service_role', 'public.examens_blancs_programmes', 'INSERT') AS creation_programmes,
   has_table_privilege('service_role', 'public.vue_tableau_de_bord_gerant', 'SELECT') AS lecture_tableau_de_bord,
-  has_function_privilege('service_role', 'public.enregistrer_reponses_examen_blanc(uuid,uuid,uuid[])', 'EXECUTE') AS sauvegarde_reponses_examen;
+  has_function_privilege('service_role', 'public.enregistrer_reponses_examen_blanc(uuid,uuid,uuid[])', 'EXECUTE') AS sauvegarde_reponses_examen,
+  has_table_privilege('service_role', 'public.tentatives_examens_blancs', 'SELECT') AS lecture_tentatives,
+  has_table_privilege('service_role', 'public.questions_tentatives_examens_blancs', 'SELECT') AS lecture_questions_tentative,
+  has_table_privilege('service_role', 'public.reponses_examens_blancs', 'SELECT') AS lecture_reponses_examen;

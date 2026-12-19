@@ -74,7 +74,7 @@ Les opérations métier sont regroupées par domaine dans `features/`. Les compo
 - `moniteur` : accès à son espace et à son planning.
 - `candidat` : accès à son espace personnel et à ses examens.
 
-Les comptes sont créés par le Gérant et activés par invitation e-mail via le callback `/auth/confirm`, puis définition d'un mot de passe sur `/definir-mot-de-passe`. Il n'existe pas d'inscription publique libre.
+Les comptes sont créés par le Gérant et activés par invitation e-mail via `/auth/confirm`, puis définition d'un mot de passe sur `/definir-mot-de-passe`. La session est conservée et `/auth/apres-activation` dirige automatiquement l'utilisateur vers le tableau de bord correspondant à son rôle. Il n'existe pas d'inscription publique libre.
 
 ## Sécurité
 
@@ -123,7 +123,7 @@ Avant toute modification importante :
 
 La banque de questions ne comporte plus de catégories. Le Gérant enregistre directement l'énoncé, les propositions, une ou plusieurs bonnes réponses et, si nécessaire, une illustration. Les espaces Candidat et Moniteur sont des espaces autonomes, chacun avec son propre tableau de bord et ses routes protégées par authentification.
 
-Le Gérant planifie un examen blanc pour un candidat précis. AutoDesk génère un code personnel de huit caractères, valable pendant la période choisie. Le candidat saisit ce code dans son espace pour démarrer l'épreuve chronométrée. La notation est stricte et réalisée côté serveur ; le navigateur ne reçoit jamais les bonnes réponses.
+Le Gérant planifie un examen blanc pour un ou plusieurs candidats en formation dont le compte est actif. AutoDesk génère un code commun de huit caractères, valable pendant la période choisie. Chaque candidat inscrit saisit le même code dans son espace, mais reçoit sa propre tentative, son chronomètre et son résultat. La notation est stricte et réalisée côté serveur ; le navigateur ne reçoit jamais les bonnes réponses.
 
 ### Migration Phase 6
 
@@ -139,3 +139,17 @@ Ces deux routes de démonstration sont publiques et n'affichent que des données
 Les paramètres initiaux des examens (20 questions, 30 minutes, 80 %) sont des valeurs provisoires configurables par le Gérant et ne constituent pas un barème officiel.
 
 **Téléversement des illustrations :** la limite des Server Actions est configurée à 6 Mo afin de prendre en charge les images JPEG, PNG et WebP jusqu'à 5 Mo.
+
+
+## Phase 7 — Invitations corrigées et examens collectifs
+
+Le modèle Supabase « Invite user » doit transmettre `{{ .TokenHash }}` à `/auth/confirm` (voir `supabase/email-templates/invite-user.html`) : `{{ .ConfirmationURL }}` renvoie les jetons dans un fragment URL invisible au serveur. La route `/auth/confirm` accepte le jeton `token_hash` et les retours PKCE par `code`, établit la session serveur, puis la page de définition du mot de passe la conserve. La route `/auth/apres-activation` vérifie le rôle enregistré dans `profils` et redirige vers le bon espace. Les champs de mot de passe permettent l'affichage et le masquage du texte.
+
+Les tableaux de bord Candidat et Moniteur ont été harmonisés avec le tableau de bord Gérant. Le menu latéral est rétractable sur ordinateur et reste utilisable en panneau mobile.
+
+Pour les examens collectifs, exécuter `supabase/sql/phase7-invitations-examens-collectifs.sql` après la Phase 6 et le correctif SQL 42501. Les anciens programmes individuels sont conservés ; les nouveaux programmes associent plusieurs candidats à un code commun, figent le même ensemble de questions pour tous et créent une tentative distincte par candidat.
+
+
+## Installation de la version actuelle
+
+Pour les corrections d’invitation, les tableaux de bord, le menu latéral rétractable et les examens collectifs, suivre `INSTALLATION-PHASE7.md`. Le guide Phase 6 est historique.

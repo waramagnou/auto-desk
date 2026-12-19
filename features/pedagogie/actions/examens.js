@@ -43,9 +43,14 @@ async function chargerQuestionsEligibles(admin) {
 
 export async function entrerCodeExamen(formData) {
   const { admin, candidat } = await requireCandidatPedagogie();
-  const code = String(formData.get("codeAcces") || "").trim().toUpperCase().replace(/\s+/g, "");
+  const code = String(formData.get("codeAcces") || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "");
 
-  if (!/^[A-Z0-9]{8}$/.test(code)) redirect("/candidat/examens?erreur=code");
+  if (!/^[A-Z0-9]{8}$/.test(code)) {
+    redirect("/candidat/examens?erreur=code");
+  }
 
   const { data: examenActif, error: actifError } = await admin
     .from("tentatives_examens_blancs")
@@ -59,15 +64,40 @@ export async function entrerCodeExamen(formData) {
   if (actifError) redirect("/candidat/examens?erreur=technique");
   if (examenActif) redirect(`/candidat/examens/${examenActif.id}`);
 
+  // Un code désigne un programme partagé. L'accès est ensuite autorisé
+  // uniquement aux candidats inscrits dans sa liste de participants.
   const { data: programme, error: programmeError } = await admin
     .from("examens_blancs_programmes")
-    .select("id, candidat_id, code_acces, titre, date_heure_debut, date_heure_fin, nombre_questions, duree_minutes, seuil_reussite, actif")
+    .select(
+      "id, candidat_id, code_acces, titre, date_heure_debut, date_heure_fin, nombre_questions, duree_minutes, seuil_reussite, actif"
+    )
     .eq("code_acces", code)
-    .eq("candidat_id", candidat.id)
     .eq("actif", true)
     .maybeSingle();
 
-  if (programmeError || !programme) redirect("/candidat/examens?erreur=code");
+  if (programmeError || !programme) {
+    redirect("/candidat/examens?erreur=code");
+  }
+
+  // Compatibilité ascendante : les programmes de la Phase 6 avaient un seul
+  // candidat_id. Les nouveaux programmes utilisent examens_blancs_participants.
+  let autorise = programme.candidat_id === candidat.id;
+  if (!autorise) {
+    const { data: participation, error: participationError } = await admin
+      .from("examens_blancs_participants")
+      .select("id")
+      .eq("programme_id", programme.id)
+      .eq("candidat_id", candidat.id)
+      .maybeSingle();
+
+    if (participationError) {
+      console.error("Vérification de l'accès à l'examen :", participationError);
+      redirect("/candidat/examens?erreur=technique");
+    }
+    autorise = Boolean(participation);
+  }
+
+  if (!autorise) redirect("/candidat/examens?erreur=code");
 
   const maintenant = Date.now();
   if (maintenant < new Date(programme.date_heure_debut).getTime()) {
@@ -77,24 +107,58 @@ export async function entrerCodeExamen(formData) {
     redirect("/candidat/examens?erreur=expire");
   }
 
+  // La tentative est individuelle même si le code et le programme sont
+  // collectifs : chaque candidat dispose de son propre chronomètre et résultat.
   const { data: tentativeExistante, error: tentativeExistanteError } = await admin
     .from("tentatives_examens_blancs")
     .select("id, statut")
     .eq("programme_id", programme.id)
+    .eq("candidat_id", candidat.id)
     .maybeSingle();
 
-  if (tentativeExistanteError) redirect("/candidat/examens?erreur=technique");
+  if (tentativeExistanteError) {
+    redirect("/candidat/examens?erreur=technique");
+  }
   if (tentativeExistante) {
-    if (tentativeExistante.statut === "en_cours") redirect(`/candidat/examens/${tentativeExistante.id}`);
+    if (tentativeExistante.statut === "en_cours") {
+      redirect(`/candidat/examens/${tentativeExistante.id}`);
+    }
     redirect(`/candidat/examens/${tentativeExistante.id}/resultat`);
   }
 
-  const questionsEligibles = await chargerQuestionsEligibles(admin);
-  if (questionsEligibles.length < programme.nombre_questions) {
-    redirect("/candidat/examens?erreur=banque");
+  const { data: questionsProgramme, error: questionsProgrammeError } = await admin
+    .from("questions_programmes_examens_blancs")
+    .select("question_id, position")
+    .eq("programme_id", programme.id)
+    .order("position", { ascending: true });
+
+  if (questionsProgrammeError) {
+    console.error("Lecture du sujet commun de l'examen :", questionsProgrammeError);
+    redirect("/candidat/examens?erreur=technique");
   }
 
-  const selection = melangerTableau(questionsEligibles).slice(0, programme.nombre_questions);
+  let selection;
+  if ((questionsProgramme || []).length >= programme.nombre_questions) {
+    // Même ensemble de questions pour tous les participants ; seul l'ordre
+    // d'affichage peut changer d'un candidat à l'autre.
+    selection = melangerTableau(questionsProgramme)
+      .slice(0, programme.nombre_questions)
+      .map((item) => ({ id: item.question_id }));
+  } else if ((questionsProgramme || []).length === 0) {
+    // Compatibilité avec les anciens programmes individuels Phase 6 qui
+    // n'avaient pas de sujet figé avant la première tentative.
+    const questionsEligibles = await chargerQuestionsEligibles(admin);
+    if (questionsEligibles.length < programme.nombre_questions) {
+      redirect("/candidat/examens?erreur=banque");
+    }
+    selection = melangerTableau(questionsEligibles).slice(
+      0,
+      programme.nombre_questions
+    );
+  } else {
+    // Un programme récent ne doit jamais être démarré avec un sujet incomplet.
+    redirect("/candidat/examens?erreur=banque");
+  }
   const debut = new Date();
   const { data: tentative, error: tentativeError } = await admin
     .from("tentatives_examens_blancs")
@@ -116,11 +180,15 @@ export async function entrerCodeExamen(formData) {
         .from("tentatives_examens_blancs")
         .select("id, statut")
         .eq("programme_id", programme.id)
+        .eq("candidat_id", candidat.id)
         .maybeSingle();
+
       if (existante?.id) {
-        redirect(existante.statut === "en_cours"
-          ? `/candidat/examens/${existante.id}`
-          : `/candidat/examens/${existante.id}/resultat`);
+        redirect(
+          existante.statut === "en_cours"
+            ? `/candidat/examens/${existante.id}`
+            : `/candidat/examens/${existante.id}/resultat`
+        );
       }
     }
     console.error("Création de la tentative d'examen :", tentativeError);
@@ -139,7 +207,10 @@ export async function entrerCodeExamen(formData) {
 
   if (affectationsError) {
     console.error("Enregistrement des questions de l'examen :", affectationsError);
-    await admin.from("tentatives_examens_blancs").delete().eq("id", tentative.id);
+    await admin
+      .from("tentatives_examens_blancs")
+      .delete()
+      .eq("id", tentative.id);
     redirect("/candidat/examens?erreur=creation");
   }
 
@@ -206,8 +277,22 @@ async function calculerEtEnregistrerResultat(admin, candidatId, tentativeId, sta
 
   const questionIds = affectations.map((item) => item.question_id);
   const [choix, correctes] = await Promise.all([
-    chargerLignesParQuestion(admin, "reponses_examens_blancs", "question_id, option_reponse_id", questionIds, [["question_id", true], ["option_reponse_id", true]]),
-    chargerLignesParQuestion(admin, "reponses_correctes_questions", "question_id, option_reponse_id", questionIds, [["question_id", true], ["option_reponse_id", true]]),
+    // Important pour les examens collectifs : ne lire que les choix de CETTE
+    // tentative. D'autres candidats peuvent répondre aux mêmes questions.
+    chargerToutesLesLignes(() =>
+      admin
+        .from("reponses_examens_blancs")
+        .select("question_id, option_reponse_id")
+        .eq("tentative_id", tentativeId)
+        .order("question_id", { ascending: true })
+    ),
+    chargerLignesParQuestion(
+      admin,
+      "reponses_correctes_questions",
+      "question_id, option_reponse_id",
+      questionIds,
+      [["question_id", true], ["option_reponse_id", true]]
+    ),
   ]);
 
   const choixParQuestion = new Map();
@@ -329,8 +414,21 @@ export async function obtenirExamenPourCandidat(tentativeId) {
 
   const [questionsResult, options, reponsesExistantes] = await Promise.all([
     admin.from("questions").select("id, enonce, illustration_path").in("id", questionIds),
-    chargerLignesParQuestion(admin, "options_reponse", "id, question_id, texte, position", questionIds, [["question_id", true], ["position", true]]),
-    chargerLignesParQuestion(admin, "reponses_examens_blancs", "question_id, option_reponse_id", questionIds, [["question_id", true], ["option_reponse_id", true]]),
+    chargerLignesParQuestion(
+      admin,
+      "options_reponse",
+      "id, question_id, texte, position",
+      questionIds,
+      [["question_id", true], ["position", true]]
+    ),
+    // Ne jamais réafficher les réponses sauvegardées d'une autre tentative.
+    chargerToutesLesLignes(() =>
+      admin
+        .from("reponses_examens_blancs")
+        .select("question_id, option_reponse_id")
+        .eq("tentative_id", tentativeId)
+        .order("question_id", { ascending: true })
+    ),
   ]);
 
   if (questionsResult.error) {
