@@ -44,3 +44,23 @@ Valeurs de départ modifiables par le Gérant : 20 questions, 30 minutes et seui
 - complète les droits `service_role` nécessaires au serveur Next.js.
 
 Chaque participant conserve sa propre tentative, son chronomètre, ses réponses et son résultat.
+
+## `phase8-questions-plannings-cours-theoriques.sql`
+
+À exécuter **une seule fois** après les phases 4, 6, 7 et le correctif de permissions `service_role` déjà appliqués. Cette migration doit être exécutée sur le même projet Supabase que celui configuré dans `.env.local` et Vercel.
+
+Elle :
+
+- retire les anciens déclencheurs QCM dont le code référence encore `options_reponse.est_correcte`, colonne supprimée lors de la séparation des bonnes réponses ;
+- ajoute un état actif/inactif sur les propositions et les bonnes réponses pour permettre l'édition sans supprimer les identifiants utilisés dans l'historique ;
+- crée une fonction transactionnelle de création/modification/publication directe des questions ;
+- publie automatiquement les anciennes questions restées inactives lorsqu'elles ont au moins deux propositions actives et une bonne réponse active ;
+- fige l'énoncé, l'illustration, les propositions et le barème au moment de la planification d'un examen et les recopie dans chaque tentative ;
+- conserve le fonctionnement des examens déjà créés, le résultat immédiat après soumission et l'historique individuel des candidats ;
+- crée les tables `cours_theoriques` et `cours_theoriques_participants` pour planifier un cours collectif avec un moniteur et plusieurs candidats ;
+- donne au serveur Next.js (`service_role`) les droits nécessaires sur ces nouvelles tables.
+
+La migration est additive pour les données pédagogiques et de planning : elle ne supprime aucune question, réponse, tentative, séance de conduite, paiement, candidat ou moniteur. Elle ajoute des colonnes et des tables, remplace les déclencheurs QCM incompatibles et conserve les historiques.
+
+Après l'exécution, les colonnes de vérification de la dernière requête doivent toutes afficher `TRUE`. Le nombre de questions publiées et inactives est également affiché.
+

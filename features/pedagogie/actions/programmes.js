@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import {
   chargerLignesParQuestion,
   chargerToutesLesLignes,
+  chargerSnapshotsQuestions,
   requireGerantPedagogie,
 } from "@/features/pedagogie/server";
 import { isUuid } from "@/lib/utils/validation";
@@ -122,13 +123,13 @@ export async function creerProgrammeExamen(formData) {
 
   if (questionIds.length) {
     const [options, bonnes] = await Promise.all([
-      chargerLignesParQuestion(admin, "options_reponse", "id, question_id", questionIds),
+      chargerLignesParQuestion(admin, "options_reponse", "id, question_id, actif", questionIds).then((rows) => rows.filter((row) => row.actif)),
       chargerLignesParQuestion(
         admin,
         "reponses_correctes_questions",
-        "question_id, option_reponse_id",
+        "question_id, option_reponse_id, actif",
         questionIds
-      ),
+      ).then((rows) => rows.filter((row) => row.actif)),
     ]);
     const nombreOptions = new Map();
     const nombreBonnes = new Map();
@@ -165,6 +166,12 @@ export async function creerProgrammeExamen(formData) {
     0,
     configuration.nombre_questions
   );
+  const snapshots = await chargerSnapshotsQuestions(admin, questionsDuProgramme);
+  const snapshotsParQuestion = new Map(snapshots.map((item) => [item.question_id, item]));
+  if (snapshots.length !== questionsDuProgramme.length) {
+    console.error("Certaines questions ne sont plus publiables au moment de la planification.");
+    redirect("/gerant/pedagogie/examens?erreur=banque");
+  }
 
   let codeAcces = "";
   let programme = null;
@@ -207,11 +214,18 @@ export async function creerProgrammeExamen(formData) {
     redirect("/gerant/pedagogie/examens?erreur=technique");
   }
 
-  const questionsProgramme = questionsDuProgramme.map((questionId, index) => ({
-    programme_id: programme.id,
-    question_id: questionId,
-    position: index + 1,
-  }));
+  const questionsProgramme = questionsDuProgramme.map((questionId, index) => {
+    const snapshot = snapshotsParQuestion.get(questionId);
+    return {
+      programme_id: programme.id,
+      question_id: questionId,
+      position: index + 1,
+      enonce_snapshot: snapshot.enonce_snapshot,
+      illustration_path_snapshot: snapshot.illustration_path_snapshot,
+      options_snapshot: snapshot.options_snapshot,
+      bonnes_reponses_snapshot: snapshot.bonnes_reponses_snapshot,
+    };
+  });
   const { error: questionsProgrammeError } = await admin
     .from("questions_programmes_examens_blancs")
     .insert(questionsProgramme);

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { chargerLignesParQuestion, chargerToutesLesLignes, requireCandidatPedagogie } from "@/features/pedagogie/server";
+import { chargerLignesParQuestion, chargerToutesLesLignes, chargerSnapshotsQuestions, requireCandidatPedagogie } from "@/features/pedagogie/server";
 import { BUCKET_ILLUSTRATIONS_QUESTIONS } from "@/features/pedagogie/constants";
 import { isUuid } from "@/lib/utils/validation";
 
@@ -26,8 +26,8 @@ async function chargerQuestionsEligibles(admin) {
   if (!ids.length) return [];
 
   const [options, correctes] = await Promise.all([
-    chargerLignesParQuestion(admin, "options_reponse", "id, question_id, texte, position", ids, [["question_id", true], ["position", true]]),
-    chargerLignesParQuestion(admin, "reponses_correctes_questions", "question_id, option_reponse_id", ids, [["question_id", true]]),
+    chargerLignesParQuestion(admin, "options_reponse", "id, question_id, texte, position, actif", ids, [["question_id", true], ["position", true]]).then((rows) => rows.filter((row) => row.actif)),
+    chargerLignesParQuestion(admin, "reponses_correctes_questions", "question_id, option_reponse_id, actif", ids, [["question_id", true]]).then((rows) => rows.filter((row) => row.actif)),
   ]);
 
   const optionsCount = new Map();
@@ -128,7 +128,7 @@ export async function entrerCodeExamen(formData) {
 
   const { data: questionsProgramme, error: questionsProgrammeError } = await admin
     .from("questions_programmes_examens_blancs")
-    .select("question_id, position")
+    .select("question_id, position, enonce_snapshot, illustration_path_snapshot, options_snapshot, bonnes_reponses_snapshot")
     .eq("programme_id", programme.id)
     .order("position", { ascending: true });
 
@@ -143,7 +143,13 @@ export async function entrerCodeExamen(formData) {
     // d'affichage peut changer d'un candidat à l'autre.
     selection = melangerTableau(questionsProgramme)
       .slice(0, programme.nombre_questions)
-      .map((item) => ({ id: item.question_id }));
+      .map((item) => ({
+        id: item.question_id,
+        enonce_snapshot: item.enonce_snapshot,
+        illustration_path_snapshot: item.illustration_path_snapshot,
+        options_snapshot: item.options_snapshot,
+        bonnes_reponses_snapshot: item.bonnes_reponses_snapshot,
+      }));
   } else if ((questionsProgramme || []).length === 0) {
     // Compatibilité avec les anciens programmes individuels Phase 6 qui
     // n'avaient pas de sujet figé avant la première tentative.
@@ -154,11 +160,35 @@ export async function entrerCodeExamen(formData) {
     selection = melangerTableau(questionsEligibles).slice(
       0,
       programme.nombre_questions
-    );
+    ).map((question) => ({ id: question.id }));
   } else {
     // Un programme récent ne doit jamais être démarré avec un sujet incomplet.
     redirect("/candidat/examens?erreur=banque");
   }
+  const idsSansSnapshot = selection.filter((item) =>
+    !item.enonce_snapshot || !Array.isArray(item.options_snapshot) || item.options_snapshot.length < 2 ||
+    !Array.isArray(item.bonnes_reponses_snapshot) || item.bonnes_reponses_snapshot.length < 1
+  ).map((item) => item.id);
+  let snapshotsLegacy = [];
+  if (idsSansSnapshot.length) {
+    try {
+      snapshotsLegacy = await chargerSnapshotsQuestions(admin, idsSansSnapshot);
+    } catch (snapshotError) {
+      console.error("Création de la photographie des questions pour la tentative :", snapshotError);
+      redirect("/candidat/examens?erreur=banque");
+    }
+  }
+  const snapshotsLegacyMap = new Map(snapshotsLegacy.map((item) => [item.question_id, item]));
+  const selectionAvecSnapshots = selection.map((item) => {
+    if (item.enonce_snapshot && Array.isArray(item.options_snapshot) && item.options_snapshot.length >= 2 &&
+        Array.isArray(item.bonnes_reponses_snapshot) && item.bonnes_reponses_snapshot.length >= 1) return item;
+    const snapshot = snapshotsLegacyMap.get(item.id);
+    return snapshot ? { id: item.id, ...snapshot } : null;
+  });
+  if (selectionAvecSnapshots.some((item) => !item)) {
+    redirect("/candidat/examens?erreur=banque");
+  }
+
   const debut = new Date();
   const { data: tentative, error: tentativeError } = await admin
     .from("tentatives_examens_blancs")
@@ -195,10 +225,14 @@ export async function entrerCodeExamen(formData) {
     redirect("/candidat/examens?erreur=creation");
   }
 
-  const affectations = selection.map((question, index) => ({
+  const affectations = selectionAvecSnapshots.map((question, index) => ({
     tentative_id: tentative.id,
     question_id: question.id,
     position: index + 1,
+    enonce_snapshot: question.enonce_snapshot,
+    illustration_path_snapshot: question.illustration_path_snapshot || null,
+    options_snapshot: question.options_snapshot,
+    bonnes_reponses_snapshot: question.bonnes_reponses_snapshot,
   }));
 
   const { error: affectationsError } = await admin
@@ -266,7 +300,7 @@ async function calculerEtEnregistrerResultat(admin, candidatId, tentativeId, sta
 
   const { data: affectations, error: affectationsError } = await admin
     .from("questions_tentatives_examens_blancs")
-    .select("question_id, position")
+    .select("question_id, position, bonnes_reponses_snapshot")
     .eq("tentative_id", tentativeId)
     .order("position", { ascending: true });
 
@@ -275,8 +309,10 @@ async function calculerEtEnregistrerResultat(admin, candidatId, tentativeId, sta
     return { success: false, message: "Impossible de calculer le résultat de cet examen." };
   }
 
-  const questionIds = affectations.map((item) => item.question_id);
-  const [choix, correctes] = await Promise.all([
+  const questionIdsLegacy = affectations
+    .filter((item) => !Array.isArray(item.bonnes_reponses_snapshot) || item.bonnes_reponses_snapshot.length < 1)
+    .map((item) => item.question_id);
+  const [choix, correctesLegacy] = await Promise.all([
     // Important pour les examens collectifs : ne lire que les choix de CETTE
     // tentative. D'autres candidats peuvent répondre aux mêmes questions.
     chargerToutesLesLignes(() =>
@@ -286,13 +322,15 @@ async function calculerEtEnregistrerResultat(admin, candidatId, tentativeId, sta
         .eq("tentative_id", tentativeId)
         .order("question_id", { ascending: true })
     ),
-    chargerLignesParQuestion(
-      admin,
-      "reponses_correctes_questions",
-      "question_id, option_reponse_id",
-      questionIds,
-      [["question_id", true], ["option_reponse_id", true]]
-    ),
+    questionIdsLegacy.length
+      ? chargerLignesParQuestion(
+          admin,
+          "reponses_correctes_questions",
+          "question_id, option_reponse_id, actif",
+          questionIdsLegacy,
+          [["question_id", true], ["option_reponse_id", true]]
+        ).then((rows) => rows.filter((row) => row.actif))
+      : Promise.resolve([]),
   ]);
 
   const choixParQuestion = new Map();
@@ -302,7 +340,13 @@ async function calculerEtEnregistrerResultat(admin, candidatId, tentativeId, sta
     choixParQuestion.set(ligne.question_id, liste);
   }
   const correctesParQuestion = new Map();
-  for (const ligne of correctes) {
+  for (const affectation of affectations) {
+    const bonnesSnapshot = affectation.bonnes_reponses_snapshot;
+    if (Array.isArray(bonnesSnapshot)) {
+      correctesParQuestion.set(affectation.question_id, bonnesSnapshot);
+    }
+  }
+  for (const ligne of correctesLegacy) {
     const liste = correctesParQuestion.get(ligne.question_id) || [];
     liste.push(ligne.option_reponse_id);
     correctesParQuestion.set(ligne.question_id, liste);
@@ -404,23 +448,28 @@ export async function obtenirExamenPourCandidat(tentativeId) {
 
   const { data: affectations, error: affectationsError } = await admin
     .from("questions_tentatives_examens_blancs")
-    .select("question_id, position")
+    .select("question_id, position, enonce_snapshot, illustration_path_snapshot, options_snapshot")
     .eq("tentative_id", tentativeId)
     .order("position", { ascending: true });
   if (affectationsError) throw new Error("Impossible de charger les questions de l'examen.");
 
-  const questionIds = (affectations || []).map((item) => item.question_id);
-  if (!questionIds.length) return { tentative, questions: [], reponses: {} };
-
-  const [questionsResult, options, reponsesExistantes] = await Promise.all([
-    admin.from("questions").select("id, enonce, illustration_path").in("id", questionIds),
-    chargerLignesParQuestion(
-      admin,
-      "options_reponse",
-      "id, question_id, texte, position",
-      questionIds,
-      [["question_id", true], ["position", true]]
-    ),
+  const lignesLegacy = (affectations || []).filter((item) =>
+    !item.enonce_snapshot || !Array.isArray(item.options_snapshot) || item.options_snapshot.length < 2
+  );
+  const idsLegacy = lignesLegacy.map((item) => item.question_id);
+  const [questionsLegacyResult, optionsLegacy, reponsesExistantes] = await Promise.all([
+    idsLegacy.length
+      ? admin.from("questions").select("id, enonce, illustration_path").in("id", idsLegacy)
+      : Promise.resolve({ data: [], error: null }),
+    idsLegacy.length
+      ? chargerLignesParQuestion(
+          admin,
+          "options_reponse",
+          "id, question_id, texte, position, actif",
+          idsLegacy,
+          [["question_id", true], ["position", true]]
+        ).then((rows) => rows.filter((row) => row.actif))
+      : Promise.resolve([]),
     // Ne jamais réafficher les réponses sauvegardées d'une autre tentative.
     chargerToutesLesLignes(() =>
       admin
@@ -431,17 +480,17 @@ export async function obtenirExamenPourCandidat(tentativeId) {
     ),
   ]);
 
-  if (questionsResult.error) {
-    console.error("Chargement des éléments d'examen :", questionsResult.error);
+  if (questionsLegacyResult.error) {
+    console.error("Chargement des éléments d'examen legacy :", questionsLegacyResult.error);
     throw new Error("Impossible de charger le contenu de l'examen.");
   }
 
-  const questionsMap = new Map((questionsResult.data || []).map((item) => [item.id, item]));
-  const optionsMap = new Map();
-  for (const option of options) {
-    const liste = optionsMap.get(option.question_id) || [];
+  const questionsLegacyMap = new Map((questionsLegacyResult.data || []).map((item) => [item.id, item]));
+  const optionsLegacyMap = new Map();
+  for (const option of optionsLegacy) {
+    const liste = optionsLegacyMap.get(option.question_id) || [];
     liste.push({ id: option.id, texte: option.texte, position: option.position });
-    optionsMap.set(option.question_id, liste);
+    optionsLegacyMap.set(option.question_id, liste);
   }
 
   const reponsesParQuestion = {};
@@ -450,19 +499,24 @@ export async function obtenirExamenPourCandidat(tentativeId) {
   }
 
   const questions = (affectations || []).map((affectation) => {
-    const question = questionsMap.get(affectation.question_id);
-    if (!question) return null;
+    const questionLegacy = questionsLegacyMap.get(affectation.question_id);
+    const enonce = affectation.enonce_snapshot || questionLegacy?.enonce;
+    const illustrationPath = affectation.illustration_path_snapshot ?? questionLegacy?.illustration_path ?? null;
+    const options = Array.isArray(affectation.options_snapshot)
+      ? affectation.options_snapshot.map((option) => ({ id: option.id, texte: option.texte, position: option.position }))
+      : optionsLegacyMap.get(affectation.question_id) || [];
+    if (!enonce) return null;
     let illustrationUrl = null;
-    if (question.illustration_path) {
+    if (illustrationPath) {
       illustrationUrl = admin.storage.from(BUCKET_ILLUSTRATIONS_QUESTIONS)
-        .getPublicUrl(question.illustration_path).data.publicUrl;
+        .getPublicUrl(illustrationPath).data.publicUrl;
     }
     return {
-      id: question.id,
+      id: affectation.question_id,
       position: affectation.position,
-      enonce: question.enonce,
+      enonce,
       illustrationUrl,
-      options: optionsMap.get(question.id) || [],
+      options,
     };
   }).filter(Boolean);
 

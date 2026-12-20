@@ -56,11 +56,10 @@ export default function QuestionForm({
       <input type="hidden" name="retirerIllustration" value={supprimerImage ? "true" : "false"} />
 
       {erreurs.champs && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Renseigne l'énoncé, ajoute au moins deux propositions et indique au moins une bonne réponse.</p>}
-      {erreurs.historique && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Cette question a déjà été utilisée dans un examen. Pour préserver l'historique, crée une nouvelle question au lieu de modifier celle-ci.</p>}
       {erreurs.image && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Image non valide. Formats acceptés : JPEG, PNG ou WebP, avec une taille maximale de 5 Mo.</p>}
       {erreurs.storage && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Le téléversement de l'image a échoué. Vérifie le bucket « illustrations-questions » dans Supabase.</p>}
       {erreurs.publication && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">La question n'a pas pu être publiée. Vérifie les propositions et les bonnes réponses.</p>}
-      {(erreurs.technique || erreurs.options || erreurs.correction) && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Une erreur est survenue pendant l'enregistrement. La question reste en brouillon ; vérifie les données puis réessaie.</p>}
+      {(erreurs.technique || erreurs.options || erreurs.correction) && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Une erreur est survenue pendant l'enregistrement. Vérifie les informations et consulte les journaux du serveur si le problème persiste.</p>}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4">
@@ -115,10 +114,9 @@ export default function QuestionForm({
         {illustrationUrl && !fichier && <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-red-600"><input type="checkbox" checked={supprimerImage} onChange={(event) => setSupprimerImage(event.target.checked)} className="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500" />Retirer l'illustration actuelle</label>}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="font-bold text-[#101B35]">Publication</h2>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4"><input type="checkbox" name="actif" value="true" defaultChecked={question?.actif === true} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" /><span><span className="block text-sm font-semibold text-[#101B35]">Publier cette question</span><span className="mt-1 block text-xs leading-5 text-slate-500">Une question publiée peut être intégrée au tirage aléatoire des examens blancs. Si elle reste décochée, elle sera conservée comme brouillon.</span></span></label>
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><a href="/gerant/pedagogie/questions" className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Annuler</a><button type="submit" className="inline-flex items-center justify-center rounded-xl bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">Enregistrer la question</button></div>
+      <section className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:justify-end sm:p-6">
+        <a href="/gerant/pedagogie/questions" className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Annuler</a>
+        <button type="submit" className="inline-flex items-center justify-center rounded-xl bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">{question ? "Enregistrer et publier les modifications" : "Publier la question"}</button>
       </section>
     </form>
   );

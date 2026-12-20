@@ -86,9 +86,14 @@ export default async function SeancesPage({ searchParams }) {
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#101B35] sm:text-3xl">Séances de conduite</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Planifiez les séances, affectez les ressources et suivez les heures réellement effectuées.</p>
         </div>
-        <Link href="/gerant/seances/nouveau" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
-          <Plus size={17} /> Programmer une séance
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/gerant/cours-theoriques" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-[#101B35] transition hover:bg-slate-50">
+            Cours théoriques
+          </Link>
+          <Link href="/gerant/seances/nouveau" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+            <Plus size={17} /> Programmer une séance
+          </Link>
+        </div>
       </section>
 
       {params?.created === "1" && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">La séance a été programmée.</p>}
