@@ -159,3 +159,131 @@ export async function enrichirSeances(admin, seances) {
     vehicule: vehicules.get(seance.vehicule_id) || null,
   }));
 }
+
+/** Charge et enrichit les cours théoriques avec leur moniteur et les candidats inscrits. */
+export async function enrichirCoursTheoriques(admin, cours) {
+  if (!cours.length) return [];
+
+  const coursIds = [...new Set(cours.map((item) => item.id))];
+  const moniteurIds = [...new Set(cours.map((item) => item.moniteur_id).filter(Boolean))];
+  const [participantsResult, moniteursResult] = await Promise.all([
+    admin.from("cours_theoriques_participants")
+      .select("id, cours_id, candidat_id")
+      .in("cours_id", coursIds),
+    admin.from("moniteurs")
+      .select("id, personne_id, numero_matricule")
+      .in("id", moniteurIds),
+  ]);
+
+  if (participantsResult.error || moniteursResult.error) {
+    console.error("Chargement des participants des cours théoriques :", participantsResult.error || moniteursResult.error);
+    throw new Error("Impossible de charger les participants des cours théoriques.");
+  }
+
+  const participantRows = participantsResult.data || [];
+  const candidatIds = [...new Set(participantRows.map((item) => item.candidat_id))];
+  const moniteurs = moniteursResult.data || [];
+  const candidatsResult = candidatIds.length
+    ? await admin.from("candidats").select("id, personne_id, numero_dossier").in("id", candidatIds)
+    : { data: [], error: null };
+
+  if (candidatsResult.error) {
+    console.error("Chargement des candidats des cours théoriques :", candidatsResult.error);
+    throw new Error("Impossible de charger les candidats des cours théoriques.");
+  }
+
+  const personneIds = [...new Set([
+    ...moniteurs.map((item) => item.personne_id),
+    ...(candidatsResult.data || []).map((item) => item.personne_id),
+  ].filter(Boolean))];
+  const personnesResult = personneIds.length
+    ? await admin.from("personnes").select("id, nom, prenom").in("id", personneIds)
+    : { data: [], error: null };
+
+  if (personnesResult.error) {
+    console.error("Identités des participants aux cours :", personnesResult.error);
+    throw new Error("Impossible de charger les identités des participants aux cours.");
+  }
+
+  const personnes = new Map((personnesResult.data || []).map((item) => [item.id, item]));
+  const moniteursMap = new Map(moniteurs.map((item) => [item.id, {
+    ...item,
+    personne: personnes.get(item.personne_id) || {},
+  }]));
+  const candidatsMap = new Map((candidatsResult.data || []).map((item) => [item.id, {
+    ...item,
+    personne: personnes.get(item.personne_id) || {},
+  }]));
+  const participantsParCours = new Map();
+
+  for (const participant of participantRows) {
+    const liste = participantsParCours.get(participant.cours_id) || [];
+    const candidat = candidatsMap.get(participant.candidat_id);
+    if (candidat) liste.push(candidat);
+    participantsParCours.set(participant.cours_id, liste);
+  }
+
+  return cours.map((item) => ({
+    ...item,
+    moniteur: moniteursMap.get(item.moniteur_id) || null,
+    participants: participantsParCours.get(item.id) || [],
+  }));
+}
+
+/** Ressources du formulaire de programmation d'un cours théorique. */
+export async function chargerOptionsCoursTheorique(admin) {
+  const [candidatsResult, moniteursResult] = await Promise.all([
+    admin.from("candidats")
+      .select("id, personne_id, numero_dossier, statut")
+      .eq("statut", "actif")
+      .order("date_inscription", { ascending: false }),
+    admin.from("moniteurs")
+      .select("id, personne_id, numero_matricule")
+      .order("numero_matricule", { ascending: true }),
+  ]);
+
+  if (candidatsResult.error || moniteursResult.error) {
+    console.error("Ressources de cours théorique :", candidatsResult.error || moniteursResult.error);
+    throw new Error("Impossible de charger les ressources du cours théorique.");
+  }
+
+  const candidats = candidatsResult.data || [];
+  const tousLesMoniteurs = moniteursResult.data || [];
+  const personneIds = [...new Set([
+    ...candidats.map((item) => item.personne_id),
+    ...tousLesMoniteurs.map((item) => item.personne_id),
+  ].filter(Boolean))];
+  const [profilsResult, personnesResult] = await Promise.all([
+    personneIds.length
+      ? admin.from("profils").select("personne_id, role").eq("role", "candidat").eq("actif", true).in("personne_id", personneIds)
+      : Promise.resolve({ data: [], error: null }),
+    personneIds.length
+      ? admin.from("personnes").select("id, nom, prenom").in("id", personneIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const profilsMoniteursResult = personneIds.length
+    ? await admin.from("profils").select("personne_id").eq("role", "moniteur").eq("actif", true).in("personne_id", personneIds)
+    : { data: [], error: null };
+
+  for (const result of [profilsResult, personnesResult, profilsMoniteursResult]) {
+    if (result.error) {
+      console.error("Vérification des comptes du cours théorique :", result.error);
+      throw new Error("Impossible de vérifier les comptes actifs des participants.");
+    }
+  }
+
+  const profilsCandidats = new Set((profilsResult.data || []).map((item) => item.personne_id));
+  const profilsMoniteurs = new Set((profilsMoniteursResult.data || []).map((item) => item.personne_id));
+  const personnes = new Map((personnesResult.data || []).map((item) => [item.id, item]));
+
+  return {
+    candidats: candidats.filter((item) => profilsCandidats.has(item.personne_id)).map((item) => {
+      const personne = personnes.get(item.personne_id) || {};
+      return { ...item, label: `${personne.prenom || ""} ${personne.nom || ""}`.trim() + ` — ${item.numero_dossier}` };
+    }),
+    moniteurs: tousLesMoniteurs.filter((item) => profilsMoniteurs.has(item.personne_id)).map((item) => {
+      const personne = personnes.get(item.personne_id) || {};
+      return { ...item, label: `${personne.prenom || ""} ${personne.nom || ""}`.trim() + ` — ${item.numero_matricule}` };
+    }),
+  };
+}

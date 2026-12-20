@@ -72,3 +72,54 @@ export async function chargerLignesParQuestion(
   return lignes;
 }
 
+
+
+/**
+ * Charge une version figée des questions publiées : énoncé, illustration,
+ * propositions et identifiants des bonnes réponses. Les clés restent côté
+ * serveur et ne sont jamais renvoyées au navigateur candidat.
+ */
+export async function chargerSnapshotsQuestions(admin, questionIds) {
+  const ids = [...new Set((questionIds || []).filter(Boolean))];
+  if (!ids.length) return [];
+
+  const questions = await chargerToutesLesLignes(() => admin
+    .from("questions")
+    .select("id, enonce, illustration_path")
+    .in("id", ids)
+    .eq("actif", true));
+
+  const [options, bonnesReponses] = await Promise.all([
+    chargerLignesParQuestion(admin, "options_reponse", "id, question_id, texte, position, actif", ids, [["question_id", true], ["position", true]]),
+    chargerLignesParQuestion(admin, "reponses_correctes_questions", "question_id, option_reponse_id, actif", ids, [["question_id", true]]),
+  ]);
+
+  const optionsParQuestion = new Map();
+  for (const option of options.filter((item) => item.actif)) {
+    const liste = optionsParQuestion.get(option.question_id) || [];
+    liste.push({ id: option.id, texte: option.texte, position: option.position });
+    optionsParQuestion.set(option.question_id, liste);
+  }
+
+  const bonnesParQuestion = new Map();
+  for (const bonne of bonnesReponses.filter((item) => item.actif)) {
+    const liste = bonnesParQuestion.get(bonne.question_id) || [];
+    liste.push(bonne.option_reponse_id);
+    bonnesParQuestion.set(bonne.question_id, liste);
+  }
+
+  const questionsMap = new Map(questions.map((item) => [item.id, item]));
+  return ids.map((id) => {
+    const question = questionsMap.get(id);
+    const optionsSnapshot = optionsParQuestion.get(id) || [];
+    const bonnesSnapshot = bonnesParQuestion.get(id) || [];
+    if (!question || optionsSnapshot.length < 2 || bonnesSnapshot.length < 1) return null;
+    return {
+      question_id: id,
+      enonce_snapshot: question.enonce,
+      illustration_path_snapshot: question.illustration_path || null,
+      options_snapshot: optionsSnapshot,
+      bonnes_reponses_snapshot: [...new Set(bonnesSnapshot)],
+    };
+  }).filter(Boolean);
+}

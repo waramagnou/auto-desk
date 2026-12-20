@@ -20,6 +20,7 @@ export const gerantNavigation = [
     title: "Organisation",
     items: [
       { label: "Séances de conduite", href: "/gerant/seances", icon: "CalendarDays", enabled: true },
+      { label: "Cours théoriques", href: "/gerant/cours-theoriques", icon: "BookOpen", enabled: true },
     ],
   },
   {

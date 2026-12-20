@@ -153,3 +153,12 @@ Pour les examens collectifs, exécuter `supabase/sql/phase7-invitations-examens-
 ## Installation de la version actuelle
 
 Pour les corrections d’invitation, les tableaux de bord, le menu latéral rétractable et les examens collectifs, suivre `INSTALLATION-PHASE7.md`. Le guide Phase 6 est historique.
+
+## Phase 8 — Banque publiée directement et cours théoriques
+
+La Phase 8 supprime le flux brouillon/publication : l'enregistrement du formulaire crée ou modifie immédiatement une question publiée. Les questions publiées restent modifiables. Les examens utilisent uniquement les questions publiées et valides ; leur contenu et leur barème sont figés à la planification pour préserver les examens et résultats historiques. Le candidat accède au questionnaire par code, enregistre ses choix, puis voit immédiatement son score et son résultat après la clôture.
+
+La Phase 8 ajoute également la planification de cours théoriques collectifs, l'inscription de plusieurs candidats, leur affichage dans les plannings candidat et moniteur, et la confirmation par le moniteur du statut des séances de conduite et des cours théoriques. Les plannings sont organisés en « À venir » et « Déjà effectuées / historique ».
+
+**Installation obligatoire :** exécuter `supabase/sql/phase8-questions-plannings-cours-theoriques.sql` dans le SQL Editor Supabase avant d'utiliser cette version. Voir `INSTALLATION-PHASE8-AutoDesk.md`.
+
