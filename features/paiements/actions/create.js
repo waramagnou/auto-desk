@@ -56,18 +56,22 @@ export async function enregistrerPaiement(formData) {
 
   // L'écran recueille une date (sans heure) ; midi UTC évite les décalages
   // de jour dans les fuseaux horaires habituels, dont Africa/Lome.
-  const { error } = await admin.from("paiements").insert({
-    candidat_id: candidatId,
-    montant,
-    date_paiement: `${datePaiement}T12:00:00.000Z`,
-    reference_paiement: referencePaiement || null,
-    observations: observations || null,
-    enregistre_par: userId,
-  });
+  const { data: paiementCree, error } = await admin
+    .from("paiements")
+    .insert({
+      candidat_id: candidatId,
+      montant,
+      date_paiement: `${datePaiement}T12:00:00.000Z`,
+      reference_paiement: referencePaiement || null,
+      observations: observations || null,
+      enregistre_par: userId,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !paiementCree?.id) {
     console.error("Enregistrement du paiement :", error);
-    if (error.code === "23514") redirect(`${detailUrl}?erreur=solde`);
+    if (error?.code === "23514") redirect(`${detailUrl}?erreur=solde`);
     redirect(`${detailUrl}?erreur=technique`);
   }
 
@@ -75,5 +79,5 @@ export async function enregistrerPaiement(formData) {
   revalidatePath(detailUrl);
   revalidatePath("/gerant/candidats");
   revalidatePath(`/gerant/candidats/${candidatId}`);
-  redirect(`${detailUrl}?created=1`);
+  redirect(`${detailUrl}/recu/${paiementCree.id}`);
 }

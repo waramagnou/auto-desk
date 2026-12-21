@@ -343,17 +343,12 @@ const handleSubmit = async (event) => {
                     Mot de passe
                   </label>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMessage(
-                        "La récupération du mot de passe sera configurée ultérieurement."
-                      )
-                    }
+                  <Link
+                    href="/mot-de-passe-oublie"
                     className="text-xs font-semibold text-primary transition hover:text-primary-hover"
                   >
                     Mot de passe oublié ?
-                  </button>
+                  </Link>
 
                 </div>
 
@@ -534,16 +529,6 @@ const handleSubmit = async (event) => {
                 © 2026 AutoDesk. Tous droits réservés.
               </p>
 
-              <p className="mt-2 text-[11px] text-slate-400">
-                Gestion administrative et suivi pédagogique.
-              </p>
-
-              <p className="mt-4 text-xs text-slate-500">
-                Découvrir les interfaces sans compte :{" "}
-                <Link href="/demo/candidat" className="font-semibold text-blue-700 hover:text-blue-900">Espace candidat</Link>
-                {" · "}
-                <Link href="/demo/moniteur" className="font-semibold text-blue-700 hover:text-blue-900">Espace moniteur</Link>
-              </p>
 
             </div>
 
