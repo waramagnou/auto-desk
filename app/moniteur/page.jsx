@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { requireRole } from "@/features/auth/server";
 import { enrichirSeances } from "@/features/seances/queries";
+import { chargerCandidatsAffectesMoniteur } from "@/features/moniteurs/queries";
 import { SEANCE_STATUSES } from "@/features/seances/constants";
 import { formatNumber } from "@/lib/utils/formatters";
 
@@ -76,10 +77,10 @@ export default async function MoniteurPage() {
   const heures = Math.floor(heuresEnMinutes / 60);
   const minutes = heuresEnMinutes % 60;
 
-  const candidats = new Map();
-  for (const seance of seances) {
-    if (seance.candidat?.id) candidats.set(seance.candidat.id, seance.candidat);
-  }
+  const candidatsAffectes = moniteur
+    ? await chargerCandidatsAffectesMoniteur(admin, moniteur.id)
+    : [];
+  const candidats = new Map(candidatsAffectes.map((item) => [item.id, item]));
 
   const personne = personneResult.data || {};
   const nom = `${personne.prenom || ""} ${personne.nom || ""}`.trim() || "Moniteur";
@@ -154,6 +155,18 @@ export default async function MoniteurPage() {
         ))}
       </section>
 
+      <section className="grid gap-3 sm:grid-cols-3">
+        <Link href="/moniteur/candidats" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <Users className="text-violet-700" size={20}/><p className="mt-3 text-sm font-bold text-[#101B35]">Mes candidats</p><p className="mt-1 text-xs text-slate-500">Consulter les dossiers et coordonnées.</p>
+        </Link>
+        <Link href="/moniteur/resultats" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <CheckCircle2 className="text-emerald-700" size={20}/><p className="mt-3 text-sm font-bold text-[#101B35]">Résultats des examens</p><p className="mt-1 text-xs text-slate-500">Suivre les scores des candidats attribués.</p>
+        </Link>
+        <Link href="/moniteur/pedagogie/questions" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <GraduationCap className="text-blue-700" size={20}/><p className="mt-3 text-sm font-bold text-[#101B35]">Banque de questions</p><p className="mt-1 text-xs text-slate-500">Consulter les questions publiées.</p>
+        </Link>
+      </section>
+
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
         <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
@@ -197,11 +210,11 @@ export default async function MoniteurPage() {
             </span>
             <div>
               <h2 className="font-bold text-[#101B35]">Mes candidats</h2>
-              <p className="mt-1 text-xs text-slate-400">Candidats affectés à tes séances.</p>
+              <p className="mt-1 text-xs text-slate-400">Candidats attribués par les séances de conduite et les cours théoriques.</p>
             </div>
           </div>
           {candidats.size === 0 ? (
-            <p className="mt-5 text-sm leading-6 text-slate-500">Les candidats associés à tes séances apparaîtront ici.</p>
+            <p className="mt-5 text-sm leading-6 text-slate-500">Les candidats attribués par les séances de conduite et les cours théoriques apparaîtront ici.</p>
           ) : (
             <div className="mt-5 space-y-3">
               {[...candidats.values()].slice(0, 7).map((candidat) => {
@@ -213,15 +226,16 @@ export default async function MoniteurPage() {
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-[#101B35]">{candidatNom || "Candidat"}</p>
-                      <p className="text-xs text-slate-400">Dossier {candidat.numero_dossier || "—"}</p>
+                      <p className="text-xs text-slate-400">Dossier {candidat.numero_dossier || "—"} · Permis {candidat.categorie_permis || "—"}</p>
+                      {candidat.personne?.telephone && <p className="mt-0.5 text-[11px] text-slate-400">{candidat.personne.telephone}</p>}
                     </div>
                   </div>
                 );
               })}
             </div>
           )}
-          <Link href="/moniteur/planning" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-blue-700 hover:text-blue-900">
-            Voir les affectations <ArrowRight size={14} />
+          <Link href="/moniteur/candidats" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-blue-700 hover:text-blue-900">
+            Consulter tous mes candidats <ArrowRight size={14} />
           </Link>
         </article>
       </section>

@@ -47,10 +47,18 @@ export const gerantNavigation = [
 
 export const moniteurNavigation = [
   {
-    title: "Moniteur",
+    title: "Mon espace",
     items: [
       { label: "Tableau de bord", href: "/moniteur", icon: "LayoutDashboard", enabled: true },
       { label: "Mon planning", href: "/moniteur/planning", icon: "CalendarDays", enabled: true },
+    ],
+  },
+  {
+    title: "Suivi pédagogique",
+    items: [
+      { label: "Mes candidats", href: "/moniteur/candidats", icon: "Users", enabled: true },
+      { label: "Résultats des examens", href: "/moniteur/resultats", icon: "ChartColumn", enabled: true },
+      { label: "Banque de questions", href: "/moniteur/pedagogie/questions", icon: "BookOpen", enabled: true },
     ],
   },
 ];

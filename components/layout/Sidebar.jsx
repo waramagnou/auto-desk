@@ -40,7 +40,7 @@ export default function Sidebar({
   isOpen,
   onClose,
   navigation = gerantNavigation,
-  spaceLabel = "Espace Gérant",
+  spaceLabel = "Espace Administrateur",
   homeHref = "/gerant",
   collapsed = false,
   userName = "Utilisateur",

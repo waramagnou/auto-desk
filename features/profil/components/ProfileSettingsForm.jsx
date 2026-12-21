@@ -44,7 +44,7 @@ export default function ProfileSettingsForm({
           <label className="block sm:col-span-2">
             <span className="text-sm font-semibold text-[#101B35]">Adresse e-mail de connexion</span>
             <input type="email" value={email || person.email || ""} readOnly className={`${inputClass} cursor-not-allowed bg-slate-50 text-slate-500`} />
-            <span className="mt-2 block text-xs leading-5 text-slate-400">Cette adresse est aussi utilisée pour la connexion. Pour la modifier, demande au Gérant de mettre à jour le compte utilisateur.</span>
+            <span className="mt-2 block text-xs leading-5 text-slate-400">Cette adresse est aussi utilisée pour la connexion. Pour la modifier, demande à l'administrateur de mettre à jour le compte utilisateur.</span>
           </label>
           <label className="block sm:col-span-2">
             <span className="text-sm font-semibold text-[#101B35]">Adresse</span>

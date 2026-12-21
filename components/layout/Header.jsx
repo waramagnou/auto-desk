@@ -6,7 +6,7 @@ export default function Header({
   onOpenSidebar,
   onToggleSidebar,
   sidebarCollapsed = false,
-  spaceLabel = "Espace Gérant",
+  spaceLabel = "Espace Administrateur",
 }) {
   return (
     <header className="print:hidden sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">

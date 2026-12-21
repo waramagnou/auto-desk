@@ -12,7 +12,7 @@ import {
 import { requireGerant } from "@/features/candidats/server";
 import { formatCurrency, formatNumber } from "@/lib/utils/formatters";
 
-export const metadata = { title: "Tableau de bord — Gérant" };
+export const metadata = { title: "Tableau de bord — Administrateur" };
 
 const indicateurs = [
   {
@@ -57,7 +57,7 @@ export default async function GerantPage() {
     .maybeSingle();
 
   if (error) {
-    console.error("Chargement du tableau de bord du Gérant :", error);
+    console.error("Chargement du tableau de bord de l'administrateur :", error);
   }
 
   const dateAujourdhui = new Intl.DateTimeFormat("fr-FR", {

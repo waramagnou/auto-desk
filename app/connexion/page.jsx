@@ -164,7 +164,7 @@ const handleSubmit = async (event) => {
             </p>
 
             {/* Carte illustrative */}
-            <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.055] p-5 backdrop-blur-sm">
+            {/* <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.055] p-5 backdrop-blur-sm">
 
               <div className="flex items-center justify-between">
 
@@ -219,7 +219,7 @@ const handleSubmit = async (event) => {
 
               </div>
 
-            </div>
+            </div> */}
           </div>
 
           {/* Bas de la présentation */}
@@ -529,6 +529,16 @@ const handleSubmit = async (event) => {
                 © 2026 AutoDesk. Tous droits réservés.
               </p>
 
+              {/* <p className="mt-2 text-[11px] text-slate-400">
+                Gestion administrative et suivi pédagogique.
+              </p>
+
+              <p className="mt-4 text-xs text-slate-500">
+                Découvrir les interfaces sans compte :{" "}
+                <Link href="/demo/candidat" className="font-semibold text-blue-700 hover:text-blue-900">Espace candidat</Link>
+                {" · "}
+                <Link href="/demo/moniteur" className="font-semibold text-blue-700 hover:text-blue-900">Espace moniteur</Link>
+              </p> */}
 
             </div>
 

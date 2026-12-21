@@ -90,7 +90,7 @@ export default async function PaiementsCandidatPage({ params, searchParams }) {
 
       {solde > 0 ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]"><PlusCircle size={22} /></div><div><h2 className="font-bold text-[#101B35]">Enregistrer un versement</h2><p className="mt-1 text-xs text-slate-400">Saisie manuelle réservée au gérant. Maximum autorisé : {formatCurrency(solde)}.</p></div></div>
+          <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]"><PlusCircle size={22} /></div><div><h2 className="font-bold text-[#101B35]">Enregistrer un versement</h2><p className="mt-1 text-xs text-slate-400">Saisie manuelle réservée à l'administrateur. Maximum autorisé : {formatCurrency(solde)}.</p></div></div>
           <form action={enregistrerPaiement} className="mt-6 space-y-5">
             <input type="hidden" name="candidatId" value={candidatId} />
             <div className="grid gap-5 sm:grid-cols-2">

@@ -76,7 +76,7 @@ export default function QuestionForm({
 
         <div className="grid gap-5">
           <label className="block"><span className="text-sm font-semibold text-[#101B35]">Énoncé <span className="text-red-500">*</span></span><textarea name="enonce" rows={4} required maxLength={8000} defaultValue={question?.enonce || ""} placeholder="Ex. : Que signifie ce panneau de signalisation ?" className={inputClass} /></label>
-          <label className="block"><span className="text-sm font-semibold text-[#101B35]">Explication (facultative)</span><textarea name="explication" rows={3} defaultValue={question?.explication || ""} placeholder="Explication réservée à la banque de questions et au travail du Gérant." className={inputClass} /><span className="mt-2 block text-xs text-slate-400">Cette explication n'est jamais affichée au candidat après un examen blanc.</span></label>
+          <label className="block"><span className="text-sm font-semibold text-[#101B35]">Explication (facultative)</span><textarea name="explication" rows={3} defaultValue={question?.explication || ""} placeholder="Explication réservée à la banque de questions et au travail de l'administrateur." className={inputClass} /><span className="mt-2 block text-xs text-slate-400">Cette explication n'est jamais affichée au candidat après un examen blanc.</span></label>
         </div>
       </section>
 

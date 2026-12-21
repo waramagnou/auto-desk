@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Building2, FileText } from "lucide-react";
@@ -101,14 +102,16 @@ export default async function RecuPaiementPage({ params }) {
       <article className="receipt-print-area overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <header className="border-b-2 border-dashed border-slate-200 px-6 py-8 sm:px-10">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#101B35] text-lg font-extrabold text-white">
-                A
-              </div>
-              <div>
-                <p className="text-lg font-extrabold tracking-tight text-[#101B35]">AutoDesk</p>
-                <p className="text-xs text-slate-500">Gestion d'auto-école</p>
-              </div>
+            <div className="flex min-w-0 flex-col items-start gap-1">
+              <Image
+                src="/images/logo-autodesk.webp"
+                alt="Logo AutoDesk"
+                width={250}
+                height={82}
+                priority
+                className="h-14 w-52 object-contain object-left sm:h-16 sm:w-60"
+              />
+              <p className="pl-1 text-[11px] font-medium text-slate-500">Gestion d'auto-école</p>
             </div>
             <div className="sm:text-right">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0F766E]">Justificatif de règlement</p>

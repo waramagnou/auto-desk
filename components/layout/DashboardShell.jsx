@@ -9,7 +9,7 @@ export default function DashboardShell({
   userEmail,
   userName,
   navigation,
-  spaceLabel = "Espace Gérant",
+  spaceLabel = "Espace Administrateur",
   homeHref = "/gerant",
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
