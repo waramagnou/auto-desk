@@ -173,3 +173,7 @@ Les trois espaces disposent d'un menu de compte en bas du menu latéral. Ce menu
 Le dossier candidat possède maintenant les champs de catégorie de permis (A1, A2, A3, B, C, D, E, F) et de statut des pièces (`complet` ou `incomplet`). Le Gérant les choisit à l'inscription et peut les modifier par la suite.
 
 **Migration obligatoire :** après la Phase 8, exécuter `supabase/sql/phase9-publication-profils-candidats.sql` dans Supabase SQL Editor. Consulter `INSTALLATION-PHASE9-AutoDesk.md`.
+
+## Phase 10 — Reçus et récupération du mot de passe
+
+La Phase 10 ajoute une page de reçu imprimable pour chaque paiement enregistré ainsi que le parcours Supabase « Mot de passe oublié » pour tous les rôles. Voir `INSTALLATION-PHASE10-AutoDesk.md` pour configurer le modèle d'e-mail Reset Password et les URL de redirection Supabase. Aucune migration SQL ni nouvelle variable d'environnement n'est requise.

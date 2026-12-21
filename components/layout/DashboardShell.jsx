@@ -19,13 +19,13 @@ export default function DashboardShell({
   const toggleSidebar = () => setSidebarCollapsed((collapsed) => !collapsed);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC]">
+    <div className="dashboard-shell min-h-screen bg-[#F6F8FC]">
       {sidebarOpen && (
         <button
           type="button"
           aria-label="Fermer le menu"
           onClick={closeSidebar}
-          className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+          className="print:hidden fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
         />
       )}
 
@@ -40,7 +40,7 @@ export default function DashboardShell({
         userEmail={userEmail}
       />
 
-      <div className={`min-h-screen transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-[84px]" : "lg:pl-[280px]"}`}>
+      <div className={`dashboard-content min-h-screen transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-[84px]" : "lg:pl-[280px]"}`}>
         <Header
           onOpenSidebar={() => setSidebarOpen(true)}
           onToggleSidebar={toggleSidebar}

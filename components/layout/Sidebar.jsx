@@ -55,7 +55,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200 bg-white shadow-xl transition-all duration-300 lg:translate-x-0 ${
+      className={`print:hidden fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200 bg-white shadow-xl transition-all duration-300 lg:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       } ${collapsed ? "lg:w-[84px]" : "lg:w-[280px]"}`}
     >
