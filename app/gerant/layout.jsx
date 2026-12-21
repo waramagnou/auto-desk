@@ -11,12 +11,12 @@ export default async function GerantLayout({ children }) {
     .maybeSingle();
 
   if (personneError) {
-    console.error("Récupération du nom du Gérant :", personneError);
+    console.error("Récupération du nom de l'administrateur :", personneError);
   }
 
   const userName = personne
     ? `${personne.prenom} ${personne.nom}`
-    : "Gérant";
+    : "Administrateur";
 
   const userEmail =
     typeof claims?.email === "string" ? claims.email : null;

@@ -14,7 +14,7 @@ export default async function ParametresProfilPage({ searchParams }) {
   const params = await searchParams;
   return (
     <ProfilePage
-      roleLabel="Espace Gérant"
+      roleLabel="Espace Administrateur"
       returnHref="/gerant"
       person={person}
       email={typeof claims?.email === "string" ? claims.email : person.email}

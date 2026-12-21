@@ -82,3 +82,7 @@ La migration n'efface aucune question, option, bonne réponse, tentative ou doss
 **Lecture du résultat SQL :** les colonnes de droits (`execution_rpc_publication`, `lecture_questions`, `creation_questions`, etc.) doivent être `TRUE`. La requête `questions_publiees / questions_inactives` est un simple comptage de contenu : `0 / 0` signifie seulement que la banque est vide, et non que les permissions sont fausses.
 
 Après migration, teste une question avec deux propositions non vides et au moins une case « Bonne réponse » cochée. En cas d'échec, la page et le terminal indiquent désormais la cause de validation ou le code SQL au lieu de renvoyer uniquement un message générique.
+
+## Phase 11 — Espace moniteur, consultation de la banque et branding
+
+Aucune migration SQL n'est nécessaire pour cette phase. Les nouvelles pages utilisent le client administratif côté serveur après contrôle du rôle `moniteur`. Les candidats sont identifiés à partir des séances de conduite attribuées et des participants aux cours théoriques du moniteur. Les résultats sont ensuite filtrés sur ces identifiants candidats. La banque de questions est consultable en lecture seule et n'expose pas les bonnes réponses dans l'espace moniteur.

@@ -38,9 +38,9 @@ export default async function InvitationErreurPage({ searchParams }) {
             <Mail size={17} /> Que faire ?
           </div>
           <ol className="mt-3 list-decimal space-y-2 pl-5">
-            <li>Demandez au Gérant de vérifier le modèle « Invite user » dans Supabase → Authentication → Email Templates.</li>
+            <li>Demandez à l'administrateur de vérifier le modèle « Invite user » dans Supabase → Authentication → Email Templates.</li>
             <li>Le lien doit transmettre <code className="rounded bg-white px-1 py-0.5">token_hash</code> et <code className="rounded bg-white px-1 py-0.5">type=invite</code> à <code className="rounded bg-white px-1 py-0.5">/auth/confirm</code>.</li>
-            <li>Demandez ensuite au Gérant de renvoyer une nouvelle invitation. Les liens déjà cliqués ou expirés ne peuvent généralement plus être réutilisés.</li>
+            <li>Demandez ensuite à l'administrateur de renvoyer une nouvelle invitation. Les liens déjà cliqués ou expirés ne peuvent généralement plus être réutilisés.</li>
           </ol>
         </div>
 

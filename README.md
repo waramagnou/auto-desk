@@ -74,7 +74,7 @@ Les opérations métier sont regroupées par domaine dans `features/`. Les compo
 - `moniteur` : accès à son espace et à son planning.
 - `candidat` : accès à son espace personnel et à ses examens.
 
-Les comptes sont créés par le Gérant et activés par invitation e-mail via `/auth/confirm`, puis définition d'un mot de passe sur `/definir-mot-de-passe`. La session est conservée et `/auth/apres-activation` dirige automatiquement l'utilisateur vers le tableau de bord correspondant à son rôle. Il n'existe pas d'inscription publique libre.
+Les comptes sont créés par le Administrateur et activés par invitation e-mail via `/auth/confirm`, puis définition d'un mot de passe sur `/definir-mot-de-passe`. La session est conservée et `/auth/apres-activation` dirige automatiquement l'utilisateur vers le tableau de bord correspondant à son rôle. Il n'existe pas d'inscription publique libre.
 
 ## Sécurité
 
@@ -88,12 +88,12 @@ Les comptes sont créés par le Gérant et activés par invitation e-mail via `/
 
 ## Décisions métier importantes
 
-- Le Gérant programme les séances de conduite.
-- Les paiements sont enregistrés par le Gérant ; aucun paiement direct en ligne n'est prévu.
-- Le Gérant gère le parc automobile ; les états d'un véhicule sont `disponible`, `en_maintenance` et `hors_service`.
+- Le Administrateur programme les séances de conduite.
+- Les paiements sont enregistrés par le Administrateur ; aucun paiement direct en ligne n'est prévu.
+- Le Administrateur gère le parc automobile ; les états d'un véhicule sont `disponible`, `en_maintenance` et `hors_service`.
 - Un véhicule utilisé dans une séance ne peut pas être supprimé ; il doit être passé hors service pour préserver l'historique.
 - Le Moniteur ne gère pas la banque de questions.
-- Seul le Gérant gère la banque de questions ; aucune catégorie de question n’est utilisée.
+- Seul le Administrateur gère la banque de questions ; aucune catégorie de question n’est utilisée.
 - Le module pédagogique utilise des examens blancs chronométrés, sans afficher les corrections détaillées au candidat.
 
 ## Supabase
@@ -121,9 +121,9 @@ Avant toute modification importante :
 
 ## Phase 6 — Banque de questions sans catégories et examens par code
 
-La banque de questions ne comporte plus de catégories. Le Gérant enregistre directement l'énoncé, les propositions, une ou plusieurs bonnes réponses et, si nécessaire, une illustration. Les espaces Candidat et Moniteur sont des espaces autonomes, chacun avec son propre tableau de bord et ses routes protégées par authentification.
+La banque de questions ne comporte plus de catégories. Le Administrateur enregistre directement l'énoncé, les propositions, une ou plusieurs bonnes réponses et, si nécessaire, une illustration. Les espaces Candidat et Moniteur sont des espaces autonomes, chacun avec son propre tableau de bord et ses routes protégées par authentification.
 
-Le Gérant planifie un examen blanc pour un ou plusieurs candidats en formation dont le compte est actif. AutoDesk génère un code commun de huit caractères, valable pendant la période choisie. Chaque candidat inscrit saisit le même code dans son espace, mais reçoit sa propre tentative, son chronomètre et son résultat. La notation est stricte et réalisée côté serveur ; le navigateur ne reçoit jamais les bonnes réponses.
+Le Administrateur planifie un examen blanc pour un ou plusieurs candidats en formation dont le compte est actif. AutoDesk génère un code commun de huit caractères, valable pendant la période choisie. Chaque candidat inscrit saisit le même code dans son espace, mais reçoit sa propre tentative, son chronomètre et son résultat. La notation est stricte et réalisée côté serveur ; le navigateur ne reçoit jamais les bonnes réponses.
 
 ### Migration Phase 6
 
@@ -136,7 +136,7 @@ Après les scripts des phases précédentes et après avoir vérifié que les ta
 
 Ces deux routes de démonstration sont publiques et n'affichent que des données fictives. Les routes métier `/candidat` et `/moniteur` restent protégées : un utilisateur doit accepter son invitation et se connecter avec son compte. Le candidat et le moniteur peuvent ensuite modifier leur mot de passe depuis leur espace personnel.
 
-Les paramètres initiaux des examens (20 questions, 30 minutes, 80 %) sont des valeurs provisoires configurables par le Gérant et ne constituent pas un barème officiel.
+Les paramètres initiaux des examens (20 questions, 30 minutes, 80 %) sont des valeurs provisoires configurables par le Administrateur et ne constituent pas un barème officiel.
 
 **Téléversement des illustrations :** la limite des Server Actions est configurée à 6 Mo afin de prendre en charge les images JPEG, PNG et WebP jusqu'à 5 Mo.
 
@@ -145,14 +145,14 @@ Les paramètres initiaux des examens (20 questions, 30 minutes, 80 %) sont des v
 
 Le modèle Supabase « Invite user » doit transmettre `{{ .TokenHash }}` à `/auth/confirm` (voir `supabase/email-templates/invite-user.html`) : `{{ .ConfirmationURL }}` renvoie les jetons dans un fragment URL invisible au serveur. La route `/auth/confirm` accepte le jeton `token_hash` et les retours PKCE par `code`, établit la session serveur, puis la page de définition du mot de passe la conserve. La route `/auth/apres-activation` vérifie le rôle enregistré dans `profils` et redirige vers le bon espace. Les champs de mot de passe permettent l'affichage et le masquage du texte.
 
-Les tableaux de bord Candidat et Moniteur ont été harmonisés avec le tableau de bord Gérant. Le menu latéral est rétractable sur ordinateur et reste utilisable en panneau mobile.
+Les tableaux de bord Candidat et Moniteur ont été harmonisés avec le tableau de bord Administrateur. Le menu latéral est rétractable sur ordinateur et reste utilisable en panneau mobile.
 
 Pour les examens collectifs, exécuter `supabase/sql/phase7-invitations-examens-collectifs.sql` après la Phase 6 et le correctif SQL 42501. Les anciens programmes individuels sont conservés ; les nouveaux programmes associent plusieurs candidats à un code commun, figent le même ensemble de questions pour tous et créent une tentative distincte par candidat.
 
 
 ## Installation de la version actuelle
 
-Pour les corrections d’invitation, les tableaux de bord, le menu latéral rétractable et les examens collectifs, suivre `INSTALLATION-PHASE7.md`. Le guide Phase 6 est historique.
+Pour la version actuelle, suivre `INSTALLATION-PHASE11-AutoDesk.md`. Les guides des phases précédentes sont conservés comme historique des migrations et évolutions.
 
 ## Phase 8 — Banque publiée directement et cours théoriques
 
@@ -170,10 +170,21 @@ La Phase 9 remplace l'envoi des réponses QCM par des champs de formulaire indiv
 
 Les trois espaces disposent d'un menu de compte en bas du menu latéral. Ce menu ouvre les paramètres du profil ou la déconnexion. Les informations personnelles et le changement de mot de passe sont regroupés dans les paramètres du profil. Les liens de sécurité séparés ont été retirés des menus latéraux.
 
-Le dossier candidat possède maintenant les champs de catégorie de permis (A1, A2, A3, B, C, D, E, F) et de statut des pièces (`complet` ou `incomplet`). Le Gérant les choisit à l'inscription et peut les modifier par la suite.
+Le dossier candidat possède maintenant les champs de catégorie de permis (A1, A2, A3, B, C, D, E, F) et de statut des pièces (`complet` ou `incomplet`). Le Administrateur les choisit à l'inscription et peut les modifier par la suite.
 
 **Migration obligatoire :** après la Phase 8, exécuter `supabase/sql/phase9-publication-profils-candidats.sql` dans Supabase SQL Editor. Consulter `INSTALLATION-PHASE9-AutoDesk.md`.
 
 ## Phase 10 — Reçus et récupération du mot de passe
 
 La Phase 10 ajoute une page de reçu imprimable pour chaque paiement enregistré ainsi que le parcours Supabase « Mot de passe oublié » pour tous les rôles. Voir `INSTALLATION-PHASE10-AutoDesk.md` pour configurer le modèle d'e-mail Reset Password et les URL de redirection Supabase. Aucune migration SQL ni nouvelle variable d'environnement n'est requise.
+
+
+## Phase 11 — Espace moniteur enrichi et identité Administrateur
+
+La Phase 11 ajoute le logo AutoDesk au reçu imprimable PDF et normalise le nom du fichier logo en minuscules afin d'éviter les différences de casse entre Windows et Vercel/Linux.
+
+L'espace Moniteur comprend trois pages supplémentaires : « Mes candidats », « Résultats des examens » et « Banque de questions ». Les candidats présentés sont ceux qui sont rattachés au moniteur via une séance de conduite ou une inscription à un cours théorique qu'il anime. Les résultats d'examens sont limités à ces candidats. La banque QCM est en lecture seule et affiche les questions publiées et leurs propositions, sans exposer les bonnes réponses.
+
+Les libellés visibles « Gérant/gérant » sont remplacés par « Administrateur/administrateur ». Les identifiants techniques du rôle Supabase (`gerant`) et les routes historiques (`/gerant`) restent inchangés pour préserver la compatibilité avec les comptes, les politiques et les liens existants.
+
+**Installation :** aucune migration SQL supplémentaire n'est nécessaire après les Phases 6 à 10. Remplacer les fichiers par ceux de l'archive Phase 11, conserver `.env.local`, puis exécuter `npm install` et `npm run dev`. Consulter `INSTALLATION-PHASE11-AutoDesk.md` pour les tests et le déploiement Vercel.

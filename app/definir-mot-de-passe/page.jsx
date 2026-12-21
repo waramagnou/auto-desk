@@ -35,7 +35,7 @@ export default function DefinirMotDePassePage() {
       if (error || !data?.user?.id) {
         console.error("Erreur de définition du mot de passe :", error);
         setMessage(
-          "Impossible de définir votre mot de passe. Le lien d'invitation a peut-être expiré. Demandez au Gérant de vous renvoyer une invitation."
+          "Impossible de définir votre mot de passe. Le lien d'invitation a peut-être expiré. Demandez à l'administrateur de vous renvoyer une invitation."
         );
         setLoading(false);
         return;

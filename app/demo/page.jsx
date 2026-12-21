@@ -20,7 +20,7 @@ export default function DemoIndexPage() {
           <Link href="/demo/moniteur" className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700"><UserRound size={24} /></span>
             <h2 className="mt-5 text-xl font-bold text-[#101B35]">Espace moniteur</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Planning personnel, candidats affectés, séances et heures de conduite.</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Planning, dossiers des candidats attribués, résultats des examens blancs et banque de questions en consultation.</p>
             <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">Voir la démonstration <ArrowUpRight size={16} className="transition group-hover:translate-x-1" /></span>
           </Link>
         </div>
