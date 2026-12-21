@@ -5,7 +5,7 @@ import { ArrowLeft, Save } from "lucide-react";
 
 import { requireGerant } from "@/features/candidats/server";
 import { modifierCandidat } from "@/features/candidats/actions/update";
-import { CANDIDAT_STATUS_OPTIONS } from "@/features/candidats/constants";
+import { CANDIDAT_STATUS_OPTIONS, CATEGORIE_PERMIS_OPTIONS, STATUT_DOSSIER_OPTIONS } from "@/features/candidats/constants";
 
 const erreurs = {
   champs: "Le nom, le prénom et l'adresse e-mail sont obligatoires.",
@@ -68,7 +68,7 @@ export default async function ModifierCandidatPage({ params, searchParams }) {
 
   const { data: candidat, error: candidatError } = await admin
     .from("candidats")
-    .select("id, personne_id, numero_dossier, statut, cout_total_formation")
+    .select("id, personne_id, numero_dossier, statut, cout_total_formation, categorie_permis, statut_dossier")
     .eq("id", id)
     .maybeSingle();
 
@@ -208,6 +208,21 @@ export default async function ModifierCandidatPage({ params, searchParams }) {
           </h2>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-semibold text-[#101B35]">Catégorie de permis</span>
+              <select name="categorie_permis" defaultValue={candidat.categorie_permis || ""} className={inputStyle} required>
+                <option value="" disabled>Choisir une catégorie</option>
+                {CATEGORIE_PERMIS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="text-sm font-semibold text-[#101B35]">Statut du dossier</span>
+              <select name="statut_dossier" defaultValue={candidat.statut_dossier || "incomplet"} className={inputStyle} required>
+                {STATUT_DOSSIER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+
             <Champ
               label="Coût total de formation (FCFA)"
               name="cout_total_formation"

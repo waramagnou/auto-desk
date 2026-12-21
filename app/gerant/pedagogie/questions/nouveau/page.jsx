@@ -21,7 +21,7 @@ export default async function NouvelleQuestionPage({ searchParams }) {
         description="Rédige l'énoncé, ajoute les propositions et définis une ou plusieurs bonnes réponses. Aucune catégorie n'est nécessaire."
         backLink={<Link href="/gerant/pedagogie/questions" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-700"><ArrowLeft size={16} />Retour à la banque</Link>}
       />
-      <QuestionForm erreurs={erreurs} />
+      <QuestionForm erreurs={erreurs} erreurCode={typeof query?.code === "string" ? query.code : null} causeErreur={typeof query?.cause === "string" ? query.cause : null} />
     </div>
   );
 }

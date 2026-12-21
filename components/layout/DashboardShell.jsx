@@ -36,12 +36,12 @@ export default function DashboardShell({
         spaceLabel={spaceLabel}
         homeHref={homeHref}
         collapsed={sidebarCollapsed}
+        userName={userName}
+        userEmail={userEmail}
       />
 
       <div className={`min-h-screen transition-[padding] duration-300 ${sidebarCollapsed ? "lg:pl-[84px]" : "lg:pl-[280px]"}`}>
         <Header
-          userEmail={userEmail}
-          userName={userName}
           onOpenSidebar={() => setSidebarOpen(true)}
           onToggleSidebar={toggleSidebar}
           sidebarCollapsed={sidebarCollapsed}

@@ -40,7 +40,7 @@ export default async function ModifierQuestionPage({ params, searchParams }) {
   return (
     <div className="space-y-7">
       <PageHeading eyebrow="Banque pédagogique" title="Modifier une question" description="Modifie à tout moment une question publiée. Les changements sont enregistrés et publiés immédiatement." backLink={<Link href="/gerant/pedagogie/questions" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-700"><ArrowLeft size={16} />Retour à la banque</Link>} />
-      <QuestionForm question={question} illustrationUrl={illustrationUrl} erreurs={erreurs} />
+      <QuestionForm question={question} illustrationUrl={illustrationUrl} erreurs={erreurs} erreurCode={typeof query?.code === "string" ? query.code : null} causeErreur={typeof query?.cause === "string" ? query.cause : null} />
     </div>
   );
 }

@@ -12,22 +12,52 @@ import {
 import { isUuid } from "@/lib/utils/validation";
 
 function lireOptions(formData) {
-  let options;
-  try {
-    options = JSON.parse(String(formData.get("optionsJson") || "[]"));
-  } catch {
-    return null;
+  // Format principal : deux séries de champs cachés, un texte et un booléen
+  // par proposition. Cela évite de dépendre d'un unique champ JSON caché.
+  const textes = formData.getAll("optionTexte");
+  const corrections = formData.getAll("optionCorrecte");
+  let optionsBrutes = [];
+
+  if (textes.length > 0 || corrections.length > 0) {
+    if (textes.length !== corrections.length) {
+      return { options: null, erreur: "correspondance" };
+    }
+    optionsBrutes = textes.map((texte, index) => ({
+      texte: String(texte ?? ""),
+      correcte: corrections[index],
+    }));
+  } else {
+    // Compatibilité avec les formulaires déjà ouverts utilisant optionsJson.
+    try {
+      const valeur = String(formData.get("optionsJson") || "[]");
+      optionsBrutes = JSON.parse(valeur);
+    } catch {
+      return { options: null, erreur: "format" };
+    }
   }
 
-  if (!Array.isArray(options) || options.length < 2 || options.length > 20) return null;
-  const normalisees = options.map((option) => ({
-    texte: String(option?.texte || "").trim(),
-    correcte: option?.correcte === true,
-  }));
+  if (!Array.isArray(optionsBrutes) || optionsBrutes.length < 2 || optionsBrutes.length > 20) {
+    return { options: null, erreur: "nombre" };
+  }
 
-  if (normalisees.some((option) => !option.texte || option.texte.length > 1000)) return null;
-  if (!normalisees.some((option) => option.correcte)) return null;
-  return normalisees;
+  const normalisees = optionsBrutes.map((option) => {
+    const valeurCorrecte = option?.correcte;
+    const correcte = valeurCorrecte === true ||
+      valeurCorrecte === 1 ||
+      ["true", "1", "on", "yes"].includes(String(valeurCorrecte).toLowerCase());
+    return {
+      texte: String(option?.texte || "").trim(),
+      correcte,
+    };
+  });
+
+  if (normalisees.some((option) => !option.texte || option.texte.length > 1000)) {
+    return { options: null, erreur: "texte" };
+  }
+  if (!normalisees.some((option) => option.correcte)) {
+    return { options: null, erreur: "bonne_reponse" };
+  }
+  return { options: normalisees, erreur: null };
 }
 
 async function televerserIllustration(admin, file, questionId) {
@@ -63,13 +93,25 @@ export async function enregistrerQuestion(formData) {
   const id = String(formData.get("id") || "");
   const enonce = String(formData.get("enonce") || "").trim();
   const explication = String(formData.get("explication") || "").trim();
-  const options = lireOptions(formData);
+  const lectureOptions = lireOptions(formData);
+  const options = lectureOptions.options;
   const fichier = formData.get("illustration");
   const retirerIllustration = String(formData.get("retirerIllustration") || "") === "true";
   const base = id ? `/gerant/pedagogie/questions/${id}/modifier` : "/gerant/pedagogie/questions/nouveau";
 
   if (id && !isUuid(id)) redirect("/gerant/pedagogie/questions?erreur=identifiant");
-  if (!enonce || enonce.length > 8000 || !options) redirect(`${base}?erreur=champs`);
+  if (!enonce || enonce.length > 8000 || !options) {
+    console.error("Formulaire QCM invalide avant publication :", {
+      enoncePresent: Boolean(enonce),
+      nombrePropositions: formData.getAll("optionTexte").length || (() => {
+        try { return JSON.parse(String(formData.get("optionsJson") || "[]")).length; }
+        catch { return -1; }
+      })(),
+      nombreBonnesReponses: options ? options.filter((option) => option.correcte).length : 0,
+      cause: lectureOptions.erreur || "enonce_invalide",
+    });
+    redirect(`${base}?erreur=champs&cause=${encodeURIComponent(lectureOptions.erreur || "enonce")}`);
+  }
   if (fichier && typeof fichier.arrayBuffer === "function" && fichier.size > 0 &&
       (!TYPES_IMAGE_AUTORISES.includes(fichier.type) || fichier.size > TAILLE_MAX_IMAGE)) {
     redirect(`${base}?erreur=image`);
@@ -108,16 +150,29 @@ export async function enregistrerQuestion(formData) {
   );
 
   if (enregistrementError || !questionEnregistree) {
-    console.error("Enregistrement et publication de la question :", enregistrementError);
+    console.error("Échec SQL lors de la publication de la question :", {
+      code: enregistrementError?.code || "RPC_SANS_RESULTAT",
+      message: enregistrementError?.message || "La fonction SQL n'a retourné aucun identifiant.",
+      details: enregistrementError?.details || null,
+      hint: enregistrementError?.hint || null,
+      status: enregistrementError?.status || null,
+    });
     if (nouveauChemin) {
-      await admin.storage.from(BUCKET_ILLUSTRATIONS_QUESTIONS).remove([nouveauChemin]);
+      const { error: cleanupError } = await admin.storage
+        .from(BUCKET_ILLUSTRATIONS_QUESTIONS)
+        .remove([nouveauChemin]);
+      if (cleanupError) console.error("Nettoyage de l'illustration après échec SQL :", cleanupError);
     }
     const message = String(enregistrementError?.message || "");
-    if (message.includes("QUESTION_SANS_BONNE_REPONSE") || message.includes("QUESTION_OPTIONS_INVALIDES")) {
-      redirect(`${base}?erreur=champs`);
+    if (message.includes("QUESTION_SANS_REPONSE_CORRECTE") || message.includes("QUESTION_SANS_BONNE_REPONSE")) {
+      redirect(`${base}?erreur=champs&cause=bonne_reponse`);
+    }
+    if (message.includes("QUESTION_OPTIONS_INVALIDES")) {
+      redirect(`${base}?erreur=champs&cause=options_sql`);
     }
     if (message.includes("QUESTION_INTROUVABLE")) redirect("/gerant/pedagogie/questions?erreur=introuvable");
-    redirect(`${base}?erreur=publication`);
+    const code = String(enregistrementError?.code || "rpc").replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20);
+    redirect(`${base}?erreur=publication&code=${encodeURIComponent(code)}`);
   }
 
   if (ancienneIllustration && (nouveauChemin || retirerIllustration)) {

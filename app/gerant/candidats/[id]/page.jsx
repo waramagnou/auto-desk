@@ -18,7 +18,7 @@ import { requireGerant } from "@/features/candidats/server";
 import CandidatDeleteButton from "@/features/candidats/components/CandidatDeleteButton";
 import { formatLongDate as dateFr, formatCurrency as montantFCFA } from "@/lib/utils/formatters";
 
-import { CANDIDAT_STATUS_PRESENTATION as statuts } from "@/features/candidats/constants";
+import { CANDIDAT_STATUS_PRESENTATION as statuts, STATUT_DOSSIER_PRESENTATION } from "@/features/candidats/constants";
 
 function Information({ icon: Icon, label, value }) {
   return (
@@ -55,6 +55,8 @@ export default async function CandidatDetailPage({ params, searchParams }) {
       date_inscription,
       statut,
       cout_total_formation,
+      categorie_permis,
+      statut_dossier,
       personnes!fk_candidats_personne (
         nom,
         prenom,
@@ -297,6 +299,16 @@ export default async function CandidatDetailPage({ params, searchParams }) {
               icon={CalendarDays}
               label="Date d'inscription"
               value={dateFr(candidat.date_inscription)}
+            />
+            <Information
+              icon={FileText}
+              label="Catégorie de permis"
+              value={candidat.categorie_permis || "Non renseignée"}
+            />
+            <Information
+              icon={FileText}
+              label="Statut du dossier"
+              value={STATUT_DOSSIER_PRESENTATION[candidat.statut_dossier]?.label || "Incomplet"}
             />
             <Information
               icon={Wallet}
