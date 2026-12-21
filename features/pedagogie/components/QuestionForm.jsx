@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Plus, Trash2, UploadCloud, X } from "lucide-react";
 import { enregistrerQuestion } from "@/features/pedagogie/actions/questions";
 
@@ -11,6 +11,8 @@ export default function QuestionForm({
   question = null,
   illustrationUrl = null,
   erreurs = {},
+  erreurCode = null,
+  causeErreur = null,
 }) {
   const [options, setOptions] = useState(
     question?.options?.length
@@ -21,7 +23,6 @@ export default function QuestionForm({
   const [supprimerImage, setSupprimerImage] = useState(false);
   const [apercuLocal, setApercuLocal] = useState(null);
   const inputImageRef = useRef(null);
-  const optionsJson = useMemo(() => JSON.stringify(options), [options]);
   const apercu = apercuLocal || (!supprimerImage ? illustrationUrl : null);
 
   useEffect(() => () => {
@@ -52,13 +53,19 @@ export default function QuestionForm({
   return (
     <form action={enregistrerQuestion} className="space-y-6">
       <input type="hidden" name="id" value={question?.id || ""} />
-      <input type="hidden" name="optionsJson" value={optionsJson} readOnly />
-      <input type="hidden" name="retirerIllustration" value={supprimerImage ? "true" : "false"} />
+      {/* Champs répétés : un texte et un état de correction par option. */}
+      {options.map((option, index) => (
+        <span key={`option-hidden-${index}`} className="hidden">
+          <input type="hidden" name="optionTexte" value={option.texte} readOnly />
+          <input type="hidden" name="optionCorrecte" value={option.correcte ? "true" : "false"} readOnly />
+        </span>
+      ))}
+      <input type="hidden" name="retirerIllustration" value={supprimerImage ? "true" : "false"} readOnly />
 
-      {erreurs.champs && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Renseigne l'énoncé, ajoute au moins deux propositions et indique au moins une bonne réponse.</p>}
+      {erreurs.champs && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{causeErreur === "bonne_reponse" ? "Coche au moins une bonne réponse." : causeErreur === "texte" ? "Chaque proposition doit contenir un texte (1 000 caractères maximum)." : causeErreur === "nombre" ? "Une question doit contenir entre 2 et 20 propositions." : causeErreur === "correspondance" ? "Les propositions reçues ne correspondent pas. Recharge le formulaire et réessaie." : causeErreur === "options_sql" ? "Supabase a refusé les propositions. Consulte le message SQL dans le terminal du serveur." : "Renseigne l'énoncé, ajoute au moins deux propositions et indique au moins une bonne réponse."}</p>}
       {erreurs.image && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Image non valide. Formats acceptés : JPEG, PNG ou WebP, avec une taille maximale de 5 Mo.</p>}
       {erreurs.storage && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Le téléversement de l'image a échoué. Vérifie le bucket « illustrations-questions » dans Supabase.</p>}
-      {erreurs.publication && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">La question n'a pas pu être publiée. Vérifie les propositions et les bonnes réponses.</p>}
+      {erreurs.publication && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">La publication SQL a échoué{erreurCode ? ` (code ${erreurCode})` : ""}. La cause détaillée est maintenant enregistrée dans le terminal du serveur. Vérifie la migration Phase 9 et transmets le journal complet si le problème persiste.</p>}
       {(erreurs.technique || erreurs.options || erreurs.correction) && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Une erreur est survenue pendant l'enregistrement. Vérifie les informations et consulte les journaux du serveur si le problème persiste.</p>}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

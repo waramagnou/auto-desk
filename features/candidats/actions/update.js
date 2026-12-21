@@ -24,6 +24,10 @@ export async function modifierCandidat(formData) {
   const dateNaissance = String(formData.get("date_naissance") || "");
   const statut = String(formData.get("statut") || "");
   const coutTotal = Number(formData.get("cout_total_formation") || 0);
+  const categoriePermis = String(formData.get("categorie_permis") || "").trim().toUpperCase();
+  const statutDossier = String(formData.get("statut_dossier") || "incomplet").trim();
+  const categoriesPermisAutorisees = ["A1", "A2", "A3", "B", "C", "D", "E", "F"];
+  const statutsDossierAutorises = ["complet", "incomplet"];
 
   const statutsAutorises = [
     "en_attente",
@@ -44,7 +48,9 @@ export async function modifierCandidat(formData) {
   if (
     !Number.isFinite(coutTotal) ||
     coutTotal < 0 ||
-    !statutsAutorises.includes(statut)
+    !statutsAutorises.includes(statut) ||
+    !categoriesPermisAutorisees.includes(categoriePermis) ||
+    !statutsDossierAutorises.includes(statutDossier)
   ) {
     redirect(`${urlErreur}?erreur=donnees`);
   }
@@ -176,6 +182,8 @@ export async function modifierCandidat(formData) {
     .update({
       statut,
       cout_total_formation: coutTotal,
+      categorie_permis: categoriePermis,
+      statut_dossier: statutDossier,
     })
     .eq("id", candidatId);
 

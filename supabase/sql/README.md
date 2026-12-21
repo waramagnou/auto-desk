@@ -64,3 +64,21 @@ La migration est additive pour les données pédagogiques et de planning : elle 
 
 Après l'exécution, les colonnes de vérification de la dernière requête doivent toutes afficher `TRUE`. Le nombre de questions publiées et inactives est également affiché.
 
+
+
+## `phase9-publication-profils-candidats.sql`
+
+À exécuter **après la Phase 8** sur le même projet Supabase que celui utilisé par AutoDesk. Cette migration :
+
+- remplace la publication QCM par une fonction PostgreSQL transactionnelle unique ;
+- neutralise les anciens déclencheurs personnalisés attachés aux trois tables QCM, afin qu'un ancien contrôle utilisant `options_reponse.est_correcte` ne bloque plus les écritures ;
+- vérifie les propositions et les bonnes réponses avant de rendre la question active ;
+- conserve les identifiants de propositions déjà liés aux historiques d'examens ;
+- accorde les droits `service_role` nécessaires à l'appel de la fonction et à la lecture/écriture QCM ;
+- ajoute `categorie_permis` (A1, A2, A3, B, C, D, E, F) et `statut_dossier` (`complet` ou `incomplet`) à `candidats`.
+
+La migration n'efface aucune question, option, bonne réponse, tentative ou dossier candidat. Les anciens dossiers sans catégorie restent à `NULL` ; les nouveaux formulaires exigent un choix explicite. Les nouveaux dossiers reçoivent `incomplet` par défaut.
+
+**Lecture du résultat SQL :** les colonnes de droits (`execution_rpc_publication`, `lecture_questions`, `creation_questions`, etc.) doivent être `TRUE`. La requête `questions_publiees / questions_inactives` est un simple comptage de contenu : `0 / 0` signifie seulement que la banque est vide, et non que les permissions sont fausses.
+
+Après migration, teste une question avec deux propositions non vides et au moins une case « Bonne réponse » cochée. En cas d'échec, la page et le terminal indiquent désormais la cause de validation ou le code SQL au lieu de renvoyer uniquement un message générique.

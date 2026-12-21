@@ -16,10 +16,9 @@ import {
   ClipboardList,
   ChartColumn,
   Settings,
-  LockKeyhole,
 } from "lucide-react";
 import { gerantNavigation } from "./navigation";
-import LogoutButton from "./LogoutButton";
+import ProfileMenu from "./ProfileMenu";
 
 // Les icônes sont résolues dans ce composant client. Les layouts serveur
 // ne transmettent donc que des chaînes simples au lieu de composants React.
@@ -35,7 +34,6 @@ const ICON_COMPONENTS = {
   ClipboardList,
   ChartColumn,
   Settings,
-  LockKeyhole,
 };
 
 export default function Sidebar({
@@ -45,6 +43,8 @@ export default function Sidebar({
   spaceLabel = "Espace Gérant",
   homeHref = "/gerant",
   collapsed = false,
+  userName = "Utilisateur",
+  userEmail = null,
 }) {
   const pathname = usePathname();
 
@@ -142,7 +142,12 @@ export default function Sidebar({
           <p className="text-sm font-semibold text-[#101B35]">{spaceLabel}</p>
           <p className="mt-1 text-[11px] text-slate-500">AutoDesk · Espace de travail</p>
         </div>
-        <LogoutButton collapsed={collapsed} />
+        <ProfileMenu
+          userName={userName}
+          userEmail={userEmail}
+          profileHref={`${homeHref}/profil`}
+          collapsed={collapsed}
+        />
       </div>
     </aside>
   );

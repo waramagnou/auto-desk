@@ -36,6 +36,8 @@ export default async function CandidatsPage({ searchParams }) {
       date_inscription,
       statut,
       cout_total_formation,
+      categorie_permis,
+      statut_dossier,
       personnes!fk_candidats_personne (
         nom,
         prenom,
@@ -316,12 +318,14 @@ export default async function CandidatsPage({ searchParams }) {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1250px] text-left">
+            <table className="w-full min-w-[1450px] text-left">
               <thead className="bg-slate-50">
                 <tr className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="px-5 py-4">Candidat</th>
                   <th className="px-4 py-4">N° dossier</th>
                   <th className="px-4 py-4">Formation</th>
+                  <th className="px-4 py-4">Catégorie</th>
+                  <th className="px-4 py-4">Dossier</th>
                   <th className="px-4 py-4">Compte</th>
                   <th className="px-4 py-4">Coût total</th>
                   <th className="px-4 py-4">Total payé</th>
@@ -378,6 +382,13 @@ export default async function CandidatsPage({ searchParams }) {
                           }`}
                         >
                           {statut?.label || candidat.statut}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-4 text-sm font-semibold text-slate-700">{candidat.categorie_permis || "—"}</td>
+                      <td className="px-4 py-4">
+                        <span className={`inline-flex rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${candidat.statut_dossier === "complet" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                          {candidat.statut_dossier === "complet" ? "Complet" : "Incomplet"}
                         </span>
                       </td>
 

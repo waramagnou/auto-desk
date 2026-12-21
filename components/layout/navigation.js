@@ -51,7 +51,6 @@ export const moniteurNavigation = [
     items: [
       { label: "Tableau de bord", href: "/moniteur", icon: "LayoutDashboard", enabled: true },
       { label: "Mon planning", href: "/moniteur/planning", icon: "CalendarDays", enabled: true },
-      { label: "Mot de passe", href: "/moniteur/securite", icon: "LockKeyhole", enabled: true },
     ],
   },
 ];
@@ -64,7 +63,6 @@ export const candidatNavigation = [
       { label: "Examens blancs", href: "/candidat/examens", icon: "ClipboardList", enabled: true },
       { label: "Historique des examens", href: "/candidat/examens/historique", icon: "ChartColumn", enabled: true },
       { label: "Mon planning", href: "/candidat/planning", icon: "CalendarDays", enabled: true },
-      { label: "Mot de passe", href: "/candidat/securite", icon: "LockKeyhole", enabled: true },
     ],
   },
 ];

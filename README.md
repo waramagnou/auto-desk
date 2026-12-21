@@ -162,3 +162,14 @@ La Phase 8 ajoute également la planification de cours théoriques collectifs, l
 
 **Installation obligatoire :** exécuter `supabase/sql/phase8-questions-plannings-cours-theoriques.sql` dans le SQL Editor Supabase avant d'utiliser cette version. Voir `INSTALLATION-PHASE8-AutoDesk.md`.
 
+
+
+## Phase 9 — Publication QCM, profils et dossiers candidats
+
+La Phase 9 remplace l'envoi des réponses QCM par des champs de formulaire individuels (texte et état de bonne réponse), afin de fiabiliser leur transmission. Le serveur distingue désormais les erreurs de saisie des erreurs SQL. La publication et l'édition utilisent une fonction PostgreSQL transactionnelle qui enregistre les options et les réponses correctes, puis active la question. Les anciennes options ne sont pas supprimées afin de préserver les références historiques.
+
+Les trois espaces disposent d'un menu de compte en bas du menu latéral. Ce menu ouvre les paramètres du profil ou la déconnexion. Les informations personnelles et le changement de mot de passe sont regroupés dans les paramètres du profil. Les liens de sécurité séparés ont été retirés des menus latéraux.
+
+Le dossier candidat possède maintenant les champs de catégorie de permis (A1, A2, A3, B, C, D, E, F) et de statut des pièces (`complet` ou `incomplet`). Le Gérant les choisit à l'inscription et peut les modifier par la suite.
+
+**Migration obligatoire :** après la Phase 8, exécuter `supabase/sql/phase9-publication-profils-candidats.sql` dans Supabase SQL Editor. Consulter `INSTALLATION-PHASE9-AutoDesk.md`.

@@ -7,7 +7,6 @@ import {
   ClipboardCheck,
   CreditCard,
   History,
-  UserRound,
 } from "lucide-react";
 import { requireCandidatPedagogie } from "@/features/pedagogie/server";
 import { entrerCodeExamen } from "@/features/pedagogie/actions/examens";
@@ -38,7 +37,7 @@ export default async function CandidatDashboardPage({ searchParams }) {
   ] = await Promise.all([
     admin
       .from("personnes")
-      .select("nom, prenom, email, telephone, adresse, date_naissance")
+      .select("prenom")
       .eq("id", profile.personne_id)
       .maybeSingle(),
     admin.from("paiements").select("montant").eq("candidat_id", candidat.id),
@@ -128,7 +127,6 @@ export default async function CandidatDashboardPage({ searchParams }) {
     (vehiculesResult.data || []).map((item) => [item.id, item])
   );
 
-  const nomComplet = `${personne.prenom || ""} ${personne.nom || ""}`.trim();
   const aujourdHui = new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Africa/Lome",
     dateStyle: "full",
@@ -307,24 +305,6 @@ export default async function CandidatDashboardPage({ searchParams }) {
           <p className="mt-3 text-xs text-slate-400">Chaque candidat inscrit à la session peut utiliser le code une seule fois. Le chronomètre démarre à l'ouverture de son examen.</p>
         </article>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="font-bold text-[#101B35]">Mes informations</h2>
-              <p className="mt-1 text-xs text-slate-400">Coordonnées de ton dossier.</p>
-            </div>
-            <UserRound className="text-blue-700" size={20} />
-          </div>
-          <dl className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-xs text-slate-400">Nom complet</dt><dd className="mt-1 font-semibold text-[#101B35]">{nomComplet || "—"}</dd></div>
-            <div><dt className="text-xs text-slate-400">E-mail</dt><dd className="mt-1 break-all font-medium text-slate-700">{personne.email || "—"}</dd></div>
-            <div><dt className="text-xs text-slate-400">Téléphone</dt><dd className="mt-1 font-medium text-slate-700">{personne.telephone || "—"}</dd></div>
-            <div><dt className="text-xs text-slate-400">Adresse</dt><dd className="mt-1 font-medium text-slate-700">{personne.adresse || "—"}</dd></div>
-          </dl>
-          <Link href="/candidat/securite" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-blue-700 hover:text-blue-900">
-            Modifier mon mot de passe <ArrowRight size={14} />
-          </Link>
-        </article>
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

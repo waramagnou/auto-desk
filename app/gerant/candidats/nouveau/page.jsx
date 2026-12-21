@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import { creerCandidat } from "@/features/candidats/actions/create";
 import { requireGerant } from "@/features/candidats/server";
+import { CATEGORIE_PERMIS_OPTIONS, STATUT_DOSSIER_OPTIONS } from "@/features/candidats/constants";
 
 const erreurs = {
   champs: "Veuillez remplir tous les champs obligatoires.",
@@ -13,6 +14,7 @@ const erreurs = {
   invitation: "Impossible d'envoyer l'invitation à cette adresse.",
   creation: "Une erreur est survenue lors de la création du dossier.",
   technique: "Une erreur technique est survenue. Réessayez.",
+  inscription: "Choisis une catégorie de permis et un statut de dossier valides.",
 };
 
 const champsStyle =
@@ -186,6 +188,22 @@ export default async function NouveauCandidatPage({ searchParams }) {
                 au candidat lors de son enregistrement.
               </p>
             </div>
+
+            <label className="block">
+              <span className="text-sm font-semibold text-[#101B35]">Catégorie de permis souhaitée <span className="text-red-500">*</span></span>
+              <select name="categorie_permis" required defaultValue="" className={champsStyle}>
+                <option value="" disabled>Choisir une catégorie</option>
+                {CATEGORIE_PERMIS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="text-sm font-semibold text-[#101B35]">Statut du dossier <span className="text-red-500">*</span></span>
+              <select name="statut_dossier" required defaultValue="incomplet" className={champsStyle}>
+                {STATUT_DOSSIER_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+              <span className="mt-2 block text-xs text-slate-400">Choisis « Complet » lorsque toutes les pièces ont été vérifiées.</span>
+            </label>
 
             {/* Coût total */}
             <Champ

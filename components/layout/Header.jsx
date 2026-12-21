@@ -3,16 +3,11 @@
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 export default function Header({
-  userEmail,
-  userName,
   onOpenSidebar,
   onToggleSidebar,
   sidebarCollapsed = false,
   spaceLabel = "Espace Gérant",
 }) {
-  const displayName = userName || "Utilisateur";
-  const initial = displayName.charAt(0).toUpperCase();
-
   return (
     <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
@@ -38,23 +33,7 @@ export default function Header({
 
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-[#101B35]">{spaceLabel}</p>
-          <p className="mt-0.5 hidden text-xs text-slate-400 sm:block">
-            Espace de travail AutoDesk
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] text-sm font-bold text-white shadow-sm">
-          {initial}
-        </div>
-        <div className="hidden min-w-0 sm:block">
-          <p className="max-w-[180px] truncate text-sm font-bold text-[#101B35]">
-            {displayName}
-          </p>
-          <p className="max-w-[200px] truncate text-xs text-slate-400">
-            {userEmail || "Compte utilisateur"}
-          </p>
+          <p className="mt-0.5 hidden text-xs text-slate-400 sm:block">Espace de travail AutoDesk</p>
         </div>
       </div>
     </header>

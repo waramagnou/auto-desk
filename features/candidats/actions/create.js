@@ -15,12 +15,17 @@ export async function creerCandidat(formData) {
   const adresse = String(formData.get("adresse") || "").trim();
   const dateNaissance = String(formData.get("date_naissance") || "");
   const coutTotal = Number(String(formData.get("cout_total_formation") || "0").trim());
+  const categoriePermis = String(formData.get("categorie_permis") || "").trim().toUpperCase();
+  const statutDossier = String(formData.get("statut_dossier") || "incomplet").trim();
+  const categoriesPermisAutorisees = ["A1", "A2", "A3", "B", "C", "D", "E", "F"];
+  const statutsDossierAutorises = ["complet", "incomplet"];
 
   const baseUrl = "/gerant/candidats/nouveau";
 
   if (!nom || !prenom || !email) redirect(`${baseUrl}?erreur=champs`);
   if (!isValidEmail(email)) redirect(`${baseUrl}?erreur=email`);
   if (!Number.isFinite(coutTotal) || coutTotal < 0) redirect(`${baseUrl}?erreur=montant`);
+  if (!categoriesPermisAutorisees.includes(categoriePermis) || !statutsDossierAutorises.includes(statutDossier)) redirect(`${baseUrl}?erreur=inscription`);
   if (!isValidIsoDate(dateNaissance)) redirect(`${baseUrl}?erreur=date`);
 
   const { data: existingPerson, error: existingPersonError } = await admin
@@ -75,6 +80,8 @@ export async function creerCandidat(formData) {
       .insert({
         personne_id: personneId,
         cout_total_formation: coutTotal,
+        categorie_permis: categoriePermis,
+        statut_dossier: statutDossier,
       })
       .select("id")
       .single();

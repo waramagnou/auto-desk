@@ -46,7 +46,7 @@ export default async function BanqueQuestionsPage({ searchParams }) {
       />
 
       {params?.enregistre === "1" && <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"><CheckCircle2 size={17} />La question a été publiée dans la banque et peut être utilisée pour les prochains examens.</p>}
-      {params?.erreur && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{params.erreur === "publication" ? "La publication a échoué. Vérifie que la migration Phase 8 a été exécutée dans Supabase." : "Une opération n'a pas pu aboutir. Vérifie les informations ou consulte les journaux du serveur."}</p>}
+      {params?.erreur && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{params.erreur === "publication" ? `La publication SQL a échoué${typeof params?.code === "string" ? ` (code ${params.code})` : ""}. Vérifie que la migration Phase 9 a été exécutée et consulte le message SQL dans le terminal.` : "Une opération n'a pas pu aboutir. Vérifie les informations ou consulte les journaux du serveur."}</p>}
 
       <section className="grid gap-4 sm:grid-cols-2">
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-slate-500">Questions publiées</span><BookOpen className="text-blue-700" size={20} /></div><p className="mt-4 text-3xl font-bold text-[#101B35]">{totalPubliees}</p></article>
